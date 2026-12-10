@@ -471,3 +471,28 @@ Važi, ne komitujem ništa. Komit radiš ti.
 **Response:**
 
 Da, sve iz liste izmena ide u komit: izmenjeni i novi fajlovi. Ništa od toga ne treba izostaviti, a fajlovi koji ne smeju na git (baza, `node_modules`, `.next`, `tsconfig.tsbuildinfo`) su već u `.gitignore`. Komande: `git add -A`, `git commit -m "..."`, `git push`. Ja ne komitujem i ne guram ništa, to radiš ti.
+
+---
+
+## 27. Exporting the whole conversation
+
+**Prompt:**
+
+> kako mogu da exportujem sve promptove koje smo razmenili od pocetka ove apliakcije. od tebe direktno sa claude coda direktno na desktop?
+
+**Response:**
+
+Najlakše je komandom `/export` u Claude Code-u: kucaš `/export` i biraš da li se razgovor kopira ili snima u fajl, ili odmah zadaš ime fajla, na primer `/export razgovor.txt`. Fajl se snima u folder projekta, pa ga prebaciš na Desktop. Ceo razgovor, sa svim porukama i alatima, Claude Code čuva i u `C:\Users\Vukasin\.claude\projects\C--Users-Vukasin-Desktop-Line-stop-log\b34d96ab-9ec1-4c87-9de8-d26634289b5e.jsonl` (JSONL, teže se čita). Svi tvoji promptovi sa mojim odgovorima su već u `PROMPTS.md`.
+
+---
+
+## 28. Goodbye
+
+**Prompt:**
+
+> to je onda to hvala. vidimo s epozdrav
+
+**Response:**
+
+Hvala tebi, bilo mi je zadovoljstvo. Razgovor je izvezen u `razgovor.txt` u folderu projekta; ako ne želiš da uđe u komit, prebaci ga na Desktop pre `git add -A`. Pozdrav i vidimo se!
+
