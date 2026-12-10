@@ -1,0 +1,37 @@
+.appLinkButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-min-height);
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.appLinkButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.appLinkButtonPrimary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.appLinkButtonPrimary:hover {
+  background: var(--color-primary-hover);
+}
+
+.appLinkButtonSecondary {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-foreground);
+}
+
+.appLinkButtonSecondary:hover {
+  background: var(--color-secondary-hover);
+}

@@ -1,0 +1,18 @@
+.downtimeList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: var(--space-4);
+}
+
+.downtimeListItem {
+  min-width: 0;
+}
+
+.downtimeListEmptyMessage {
+  padding: var(--space-6);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  color: var(--color-muted);
+  text-align: center;
+}

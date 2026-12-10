@@ -1,0 +1,22 @@
+.rootErrorPage {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+}
+
+.rootErrorPageTitle {
+  font-size: var(--font-size-title);
+  color: var(--color-danger);
+}
+
+.rootErrorPageMessage {
+  color: var(--color-muted);
+}
+
+.rootErrorPageRetryButton {
+  min-width: 10rem;
+}

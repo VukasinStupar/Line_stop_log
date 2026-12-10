@@ -1,0 +1,39 @@
+.appSelectField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.appSelectLabel {
+  font-weight: var(--font-weight-medium);
+}
+
+.appSelectControl {
+  min-height: var(--control-min-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+}
+
+.appSelectControl:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.appSelectControlInvalid {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 1px var(--color-danger);
+  background: var(--color-danger-surface);
+}
+
+.appSelectHint {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.appSelectErrorMessage {
+  color: var(--color-danger);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+}

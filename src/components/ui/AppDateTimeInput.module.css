@@ -1,0 +1,39 @@
+.appDateTimeInputField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.appDateTimeInputLabel {
+  font-weight: var(--font-weight-medium);
+}
+
+.appDateTimeInputControl {
+  min-height: var(--control-min-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+}
+
+.appDateTimeInputControl:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.appDateTimeInputControlInvalid {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 1px var(--color-danger);
+  background: var(--color-danger-surface);
+}
+
+.appDateTimeInputHint {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.appDateTimeInputErrorMessage {
+  color: var(--color-danger);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+}

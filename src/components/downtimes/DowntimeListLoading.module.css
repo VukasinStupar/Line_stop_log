@@ -1,0 +1,5 @@
+.downtimeListLoadingMessage {
+  padding: var(--space-6);
+  color: var(--color-muted);
+  text-align: center;
+}

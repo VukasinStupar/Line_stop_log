@@ -1,0 +1,86 @@
+.createDowntimeForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+}
+
+.createDowntimeFormError {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-small);
+  background: var(--color-danger-surface);
+  color: var(--color-danger);
+  font-weight: var(--font-weight-medium);
+}
+
+.createDowntimeFormLineField {
+  max-width: 16rem;
+}
+
+.createDowntimeFormLineSelect {
+  font-size: var(--font-size-large);
+}
+
+.createDowntimeFormDateRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.createDowntimeFormStartDateField {
+  min-width: 0;
+}
+
+.createDowntimeFormStartDateInput {
+  font-size: var(--font-size-large);
+}
+
+.createDowntimeFormEndDateField {
+  min-width: 0;
+}
+
+.createDowntimeFormEndDateInput {
+  font-size: var(--font-size-large);
+}
+
+.createDowntimeFormCauseField {
+  max-width: 24rem;
+}
+
+.createDowntimeFormCauseSelect {
+  font-size: var(--font-size-large);
+}
+
+.createDowntimeFormCommentField {
+  width: 100%;
+}
+
+.createDowntimeFormCommentTextarea {
+  width: 100%;
+}
+
+.createDowntimeFormCommentCounter {
+  text-align: right;
+}
+
+.createDowntimeFormActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.createDowntimeFormCancelButton {
+  min-width: 8rem;
+}
+
+.createDowntimeFormSaveButton {
+  min-width: 10rem;
+  font-size: var(--font-size-large);
+}

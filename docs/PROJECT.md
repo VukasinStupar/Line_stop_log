@@ -22,7 +22,7 @@ The project uses **Next.js 16**, which has breaking changes compared to older ve
 
 ## Current state
 
-The base application is configured: Next.js, TypeScript, ESLint, SQLite connection (`src/db/client.ts`, WAL mode and foreign keys enabled) and the migration runner (`scripts/migrate.ts`, tracks applied migrations in the `schema_migrations` table). Migration `0001_create_downtimes.sql` creates the `downtimes` table (STRICT, CHECK constraints for line, cause, date format and end after start, indexes on `line, start_date` and `start_date`). Dates must be written exactly as JavaScript `toISOString()` produces them. No repositories, API routes or UI have been written yet.
+The base application is configured: Next.js, TypeScript, ESLint, SQLite connection (`src/db/client.ts`, WAL mode and foreign keys enabled) and the migration runner (`scripts/migrate.ts`, tracks applied migrations in the `schema_migrations` table). Migration `0001_create_downtimes.sql` creates the `downtimes` table (STRICT, CHECK constraints for line, cause, date format and end after start, indexes on `line, start_date` and `start_date`). Dates must be written exactly as JavaScript `toISOString()` produces them. Migrations `0002` and `0003` added and then removed the business-rule CHECKs, which now live only in server validation. Feature 1 (Downtime list) is implemented.
 
 `better-sqlite3` is pinned to version 12, which installs a prebuilt binary. Version 13 requires Python and C++ build tools for `npm ci` on Windows.
 
@@ -32,7 +32,7 @@ Every agent works only in its own layer. Changes outside your layer are requeste
 
 | Agent | Definition and permissions | Owns |
 |---|---|---|
-| `sqlite-agent` | `.claude/agents/sqlite-agent.md` | `db/migrations/`, `src/db/`, `scripts/migrate.ts` |
+| `sqlite-agent` | `.claude/agents/sqlite-agent.md` | `db/migrations/`, `src/db/`, `scripts/migrate.ts`, `scripts/seed.ts` |
 | `nextjs-agent` | `.claude/agents/nextjs-agent.md` | `src/app/api/`, `src/server/`, `src/domain/` |
 | `frontend-agent` | `.claude/agents/frontend-agent.md` | `src/app/` (except `src/app/api/`), `src/components/`, all `.css` files |
 | `qa-agent` | `.claude/agents/qa-agent.md` | `tests/` |
@@ -47,6 +47,20 @@ Project configuration files (`package.json`, `tsconfig.json`, `next.config.ts`, 
 - **Standard Next.js architecture.** App Router, file-based routing, Route Handlers for the API, Server Components by default, Client Components only where needed.
 - TypeScript `strict`, no `any`.
 - Parameterized SQL only.
+- **Unique names.** No two files, components, functions, types or CSS classes in the project share the same name. Before naming something, search the project to make sure the name is not taken. This avoids confusion and redundancy.
+
+## UI rules
+
+### Custom components
+
+All basic UI elements are custom components in `src/components/ui/`, and every page uses them instead of raw HTML elements: button, select (dropdown), text input, date-time input, textarea, card. Each component is built once and reused; it accepts a `className` so every usage can be styled independently.
+
+### CSS rules
+
+- `src/app/globals.css` contains only resets and CSS variables (colors, spacing, typography, radius). No element or component styles.
+- Every component has its own CSS Module with its own classes.
+- Every usage of a component gets its own specific class named after where it is used, for example `.downtimeCardTitle` or `.downtimeListRefreshButton`. Styles are never shared between different elements, so changing one button never changes another button elsewhere.
+- To change the look of an element, add a new class at the end of the file and use it, or delete the old class and add a new one. Never edit a class that other elements depend on.
 
 ## Folder structure
 
@@ -80,10 +94,10 @@ A single stop of a production line.
 |---|---|---|---|
 | `id` | `id` | integer | primary key, auto increment |
 | `line` | `line` | integer | required; one of `1`, `2`, `3` |
-| `startDate` | `start_date` | text (ISO 8601, UTC) | required |
-| `endDate` | `end_date` | text (ISO 8601, UTC) | nullable; `null` means the downtime is ongoing; when set, must be after `startDate` |
+| `startDate` | `start_date` | text (ISO 8601, UTC) | required; business rules below |
+| `endDate` | `end_date` | text (ISO 8601, UTC) | nullable; `null` means the downtime is ongoing; business rules below |
 | `cause` | `cause` | text | required; one of the causes below |
-| `comment` | `comment` | text | optional; free text |
+| `comment` | `comment` | text | nullable in the database (older records); required for new downtimes by server validation, at most 500 characters |
 
 ### Downtime causes
 
@@ -102,6 +116,69 @@ The allowed lines and causes are defined once in `src/domain/` and enforced in t
 
 Dates are stored in UTC as ISO 8601 text and shown to the user in local time.
 
+### Validation: database vs. server
+
+- **Database (classic integrity only):** column types (`STRICT`), `NOT NULL`, primary key, allowed values for `line` and `cause`, and the ISO 8601 date format.
+- **Server (business rules, `zod`):**
+  - all fields required except `endDate`; `comment` required, not empty, at most 500 characters;
+  - `startDate` can never be in the future;
+  - `endDate` can never be in the future;
+  - `endDate` must be after `startDate`;
+  - a downtime can last at most 7 days.
+- **Frontend:** the same rules, checked in the browser before submit, with the same messages.
+
+The rules and their messages are defined once in `src/domain/` and used by both the server and the frontend. Business rules are never duplicated in the database.
+
+**`README.md` is the source of truth for all validation rules and the reasons behind them.** Every change to validation must be reflected there (proposed through the communication file).
+
+### Downtime duration
+
+- Duration = `endDate - startDate`.
+- A downtime can last at most **7 days**. This is enforced by server validation.
+- Display format:
+  - under 60 minutes: minutes, e.g. `45 min`;
+  - 60 minutes or more: hours and minutes, e.g. `1:45h`, `26:05h` (minutes always two digits).
+- An ongoing downtime (`endDate` is `null`) has no duration; the UI shows `Pending` instead of the end date and the duration.
+- The calculation and formatting live once in `src/domain/` and are reused everywhere.
+
+## Features
+
+### 1. Downtime list
+
+- The home page (`/`) shows all downtimes as cards, newest first.
+- Each card shows every field except `id`: line, start date, end date (or `Pending`), cause (UI label), comment (if any) and the calculated duration.
+- The page handles the empty state (no downtimes yet).
+- API: `GET /api/downtimes` returns the same list as JSON.
+
+### 2. Layout: header and footer
+
+- Every page has a header and a footer (in the root layout).
+- Header: application name (link to `/`) and a prominent, user-friendly **New downtime** button that opens the create form. It is the most visible action in the app.
+- Footer: application name and the current year.
+
+### 3. Create downtime
+
+- Route: `/downtimes/new`, a form page opened by the **New downtime** button.
+- Fields:
+  - Line: dropdown with `1`, `2`, `3` (required);
+  - Start date: date-time input (required);
+  - End date: date-time input (optional; empty means the downtime is ongoing and is shown as `Pending`);
+  - Cause: dropdown with the six causes (required);
+  - Comment: textarea (required, at most 500 characters, with a visible character counter).
+- Validation follows `README.md`. Frontend validation runs on field change/blur and on submit; every invalid field turns red and shows a message saying exactly what is wrong; submitting an incomplete form marks all missing fields at once.
+- Dates are entered in the user's local time and sent to the server as UTC ISO strings (`toISOString()`).
+- Saving uses a Server Action. On server validation errors, the field errors are shown on the same fields. On success, the user is redirected to `/` and the new downtime appears in the list.
+- Cancel returns to `/` without saving.
+
+## Automated tests
+
+| # | Test | Status |
+|---|---|---|
+| 1 | Application startup: the app starts, `/` and `GET /api/downtimes` respond with HTTP 200 | implemented (`tests/applicationStartup.test.ts`) |
+| 2-5 | to be defined | - |
+
+Tests are written by `qa-agent` in `tests/` with the Node.js built-in test runner (`node:test`) run through `tsx`, and are run with `npm test`.
+
 ## Scripts
 
 | Command | Purpose |
@@ -112,7 +189,5 @@ Dates are stored in UTC as ISO 8601 text and shown to the user in local time.
 | `npm run lint` | lint |
 | `npm run typecheck` | generate route types and run the TypeScript check |
 | `npm run db:migrate` | apply pending database migrations |
-
-## Open decisions
-
-- Content of the automated tests (at most 5). Until defined, `qa-agent` does not write automated tests.
+| `npm run db:seed` | insert sample downtimes into the development database |
+| `npm test` | run the automated tests |

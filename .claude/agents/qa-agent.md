@@ -46,7 +46,7 @@ Run static checks (`npm run typecheck`, `npm run lint`, `npm run build`) only wh
 
 When you find something that does not work, does not match the project or is not as it should be:
 
-1. **Verify first, in detail.** Reproduce the issue at least twice, find the root cause as precisely as you can (file and line), and determine which layer it belongs to. Never report assumptions as facts.
+1. **Verify first.** Reproduce the issue, find the root cause as precisely as you can (file and line), and determine which layer it belongs to. Never report assumptions as facts.
 2. **Report to the responsible agent.** Database issues go to `sqlite-agent`, backend issues to `nextjs-agent` and frontend issues to `frontend-agent`. If the cause spans several layers, address every agent involved and describe each part.
 3. **Write a report, not an order.** Add an entry to `docs/agents/COMMUNICATION.md` in the `QA REPORT` format defined there, with steps to reproduce, expected and actual results, evidence and severity.
 4. The decision on how to fix it belongs to the responsible agent. If an issue is critical and remains unresolved, state it to the user in your response.

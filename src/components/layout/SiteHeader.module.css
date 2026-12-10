@@ -1,0 +1,49 @@
+.siteHeader {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: 0 2px 6px var(--color-header-shadow);
+}
+
+.siteHeaderContent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4);
+}
+
+.siteHeaderAppName {
+  color: var(--color-foreground);
+  font-size: var(--font-size-large);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
+.siteHeaderAppName:hover {
+  color: var(--color-primary);
+}
+
+.siteHeaderAppName:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-small);
+}
+
+.siteHeaderNewDowntimeButton {
+  min-height: 3.25rem;
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-medium);
+  font-size: var(--font-size-large);
+  font-weight: var(--font-weight-bold);
+}
+
+.siteHeaderNewDowntimeIcon {
+  font-size: var(--font-size-title);
+  line-height: 1;
+}

@@ -1,0 +1,9 @@
+.rootLayoutBody {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.rootLayoutContent {
+  flex: 1;
+}

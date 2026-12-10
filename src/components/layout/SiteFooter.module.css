@@ -1,0 +1,13 @@
+.siteFooter {
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.siteFooterContent {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-4);
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+  text-align: center;
+}
