@@ -1,86 +1,205 @@
-.createDowntimeForm {
+.createDowntimeFormPanel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  padding: var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-medium);
+  padding: var(--space-2) var(--space-6);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
   background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
 }
 
-.createDowntimeFormError {
+.createDowntimeFormAlert {
+  margin-top: var(--space-4);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-danger);
-  border-radius: var(--radius-small);
-  background: var(--color-danger-surface);
-  color: var(--color-danger);
-  font-weight: var(--font-weight-medium);
+  border: 1px solid var(--color-error-line);
+  border-left: var(--accent-bar-width) solid var(--color-error-text);
+  border-radius: var(--radius-medium);
+  background: var(--color-error-surface);
+  color: var(--color-error-text);
+  font-weight: var(--font-weight-semibold);
 }
 
-.createDowntimeFormLineField {
+.createDowntimeFormLineSection {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--space-4) var(--space-5);
+  padding: var(--space-5) 0;
+}
+
+.createDowntimeFormLineSectionTitle {
+  padding-top: var(--space-1);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+}
+
+.createDowntimeFormLineGroup {
   max-width: 16rem;
 }
 
-.createDowntimeFormLineSelect {
-  font-size: var(--font-size-large);
+.createDowntimeFormLineControl {
+  font-size: var(--font-size-medium);
+  font-weight: var(--font-weight-medium);
 }
 
-.createDowntimeFormDateRow {
+.createDowntimeFormTimeSection {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--space-4) var(--space-5);
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.createDowntimeFormTimeSectionTitle {
+  padding-top: var(--space-1);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+}
+
+.createDowntimeFormDateGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
   align-items: start;
 }
 
-.createDowntimeFormStartDateField {
+.createDowntimeFormStartDateGroup {
   min-width: 0;
 }
 
-.createDowntimeFormStartDateInput {
-  font-size: var(--font-size-large);
+.createDowntimeFormStartDateControl {
+  font-size: var(--font-size-medium);
+  font-variant-numeric: tabular-nums;
 }
 
-.createDowntimeFormEndDateField {
+.createDowntimeFormEndDateGroup {
   min-width: 0;
 }
 
-.createDowntimeFormEndDateInput {
-  font-size: var(--font-size-large);
+.createDowntimeFormEndDateControl {
+  font-size: var(--font-size-medium);
+  font-variant-numeric: tabular-nums;
 }
 
-.createDowntimeFormCauseField {
-  max-width: 24rem;
+.createDowntimeFormReasonSection {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--space-4) var(--space-5);
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--color-line);
 }
 
-.createDowntimeFormCauseSelect {
-  font-size: var(--font-size-large);
+.createDowntimeFormReasonSectionTitle {
+  padding-top: var(--space-1);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
 }
 
-.createDowntimeFormCommentField {
+.createDowntimeFormReasonFields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.createDowntimeFormCauseGroup {
+  max-width: 22rem;
+}
+
+.createDowntimeFormCauseControl {
+  font-size: var(--font-size-medium);
+  font-weight: var(--font-weight-medium);
+}
+
+.createDowntimeFormCommentGroup {
   width: 100%;
 }
 
-.createDowntimeFormCommentTextarea {
-  width: 100%;
+.createDowntimeFormCommentControl {
+  font-size: var(--font-size-base);
 }
 
-.createDowntimeFormCommentCounter {
+.createDowntimeFormCommentCharacterCount {
+  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
-.createDowntimeFormActions {
+.createDowntimeFormFooter {
   display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-3);
-  padding-top: var(--space-2);
+  padding: var(--space-5) 0 var(--space-4);
+  border-top: 1px solid var(--color-line);
 }
 
-.createDowntimeFormCancelButton {
+.createDowntimeFormCancelAction {
   min-width: 8rem;
 }
 
-.createDowntimeFormSaveButton {
-  min-width: 10rem;
-  font-size: var(--font-size-large);
+.createDowntimeFormSaveAction {
+  min-width: 12rem;
+  min-height: var(--control-height-large);
+  font-size: var(--font-size-medium);
+}
+
+@media (max-width: 48rem) {
+  .createDowntimeFormPanel {
+    padding: var(--space-1) var(--space-5);
+  }
+
+  .createDowntimeFormLineSection {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .createDowntimeFormTimeSection {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .createDowntimeFormReasonSection {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .createDowntimeFormLineSectionTitle {
+    padding-top: 0;
+  }
+
+  .createDowntimeFormTimeSectionTitle {
+    padding-top: 0;
+  }
+
+  .createDowntimeFormReasonSectionTitle {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  .createDowntimeFormPanel {
+    padding: 0 var(--space-4);
+  }
+
+  .createDowntimeFormLineGroup {
+    max-width: none;
+  }
+
+  .createDowntimeFormDateGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .createDowntimeFormCauseGroup {
+    max-width: none;
+  }
+
+  .createDowntimeFormFooter {
+    flex-direction: column-reverse;
+  }
+
+  .createDowntimeFormCancelAction {
+    min-width: 0;
+  }
+
+  .createDowntimeFormSaveAction {
+    min-width: 0;
+  }
 }

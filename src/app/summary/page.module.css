@@ -1,0 +1,57 @@
+.summaryPageMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) 0;
+}
+
+.summaryPageIntro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.summaryPageHeading {
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: -0.02em;
+}
+
+.summaryPageLead {
+  max-width: 40rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-medium);
+}
+
+.summaryPageTimeNote {
+  max-width: 48rem;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-brand-soft-line);
+  border-left: var(--accent-bar-width) solid var(--color-brand);
+  border-radius: var(--radius-medium);
+  background: var(--color-brand-soft);
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+}
+
+.summaryPageTimeNoteTitle {
+  font-weight: var(--font-weight-bold);
+}
+
+@media (max-width: 40rem) {
+  .summaryPageMain {
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-4) 0;
+  }
+
+  .summaryPageHeading {
+    font-size: var(--font-size-heading);
+  }
+
+  .summaryPageLead {
+    font-size: var(--font-size-base);
+  }
+}

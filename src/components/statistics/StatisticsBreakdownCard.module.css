@@ -1,0 +1,103 @@
+.statisticsBreakdownCardPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.statisticsBreakdownCardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.statisticsBreakdownCardHeading {
+  font-size: var(--font-size-large);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+.statisticsBreakdownCardCaption {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-caption);
+}
+
+.statisticsBreakdownCardList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.statisticsBreakdownCardItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.statisticsBreakdownCardItemText {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.statisticsBreakdownCardItemLabel {
+  overflow-wrap: anywhere;
+  font-weight: var(--font-weight-semibold);
+}
+
+.statisticsBreakdownCardItemCount {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.statisticsBreakdownCardItemTime {
+  min-width: 4.5rem;
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.statisticsBreakdownCardTrack {
+  display: block;
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+}
+
+.statisticsBreakdownCardFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand);
+}
+
+@media (max-width: 40rem) {
+  .statisticsBreakdownCardPanel {
+    padding: var(--space-4);
+  }
+
+  .statisticsBreakdownCardItemText {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--space-3);
+  }
+
+  .statisticsBreakdownCardItemCount {
+    grid-row: 2;
+  }
+
+  .statisticsBreakdownCardItemTime {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+}

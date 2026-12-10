@@ -1,35 +1,119 @@
-.downtimeCloseSummary {
+.downtimeCloseSummaryPanel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  border-left: 6px solid var(--color-ongoing);
-  background: var(--color-ongoing-surface);
+  gap: var(--space-4);
+  border-color: var(--color-pending-line);
+  border-left: var(--accent-bar-width) solid var(--color-pending-strong);
+  background: var(--color-pending-surface);
 }
 
-.downtimeCloseSummaryTitle {
+.downtimeCloseSummaryTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.downtimeCloseSummaryHeading {
   font-size: var(--font-size-large);
   font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
 }
 
-.downtimeCloseSummaryDetails {
-  display: grid;
+.downtimeCloseSummaryPendingBadge {
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-pending-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-pending-badge);
+  color: var(--color-pending-text);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
 }
 
-.downtimeCloseSummaryDetail {
+.downtimeCloseSummaryPendingBadge::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-pending-strong);
+}
+
+.downtimeCloseSummaryFacts {
   display: grid;
-  grid-template-columns: 6rem 1fr;
-  gap: var(--space-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
 }
 
-.downtimeCloseSummaryTerm {
-  color: var(--color-muted);
+.downtimeCloseSummaryStartFact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
-.downtimeCloseSummaryValue {
-  font-weight: var(--font-weight-medium);
+.downtimeCloseSummaryStartName {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
 }
 
-.downtimeCloseSummaryComment {
+.downtimeCloseSummaryStartValue {
+  font-size: var(--font-size-medium);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.downtimeCloseSummaryCauseFact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.downtimeCloseSummaryCauseName {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.downtimeCloseSummaryCauseValue {
+  font-size: var(--font-size-medium);
+  font-weight: var(--font-weight-semibold);
+}
+
+.downtimeCloseSummaryCommentFact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  grid-column: 1 / -1;
+}
+
+.downtimeCloseSummaryCommentName {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.downtimeCloseSummaryCommentValue {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  .downtimeCloseSummaryFacts {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
 }

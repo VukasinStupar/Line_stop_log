@@ -1,0 +1,106 @@
+.statisticsLoadingRegion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.statisticsLoadingText {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+}
+
+.statisticsLoadingTotalsRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.statisticsLoadingTile {
+  display: block;
+  height: 6.5rem;
+  border: 1px solid var(--color-line);
+  border-left: var(--accent-bar-width) solid var(--color-line-strong);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+
+.statisticsLoadingPanelGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.statisticsLoadingPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 14rem;
+  padding: var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+
+.statisticsLoadingLineShort,
+.statisticsLoadingLineWide,
+.statisticsLoadingLineFull {
+  display: block;
+  height: 0.875rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    90deg,
+    var(--color-skeleton) 0%,
+    var(--color-skeleton-highlight) 50%,
+    var(--color-skeleton) 100%
+  );
+  background-size: 200% 100%;
+  animation: statisticsLoadingShimmer 1.4s ease-in-out infinite;
+}
+
+.statisticsLoadingLineShort {
+  width: 35%;
+  height: 1.25rem;
+}
+
+.statisticsLoadingLineWide {
+  width: 70%;
+}
+
+.statisticsLoadingLineFull {
+  width: 100%;
+}
+
+@keyframes statisticsLoadingShimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (max-width: 64rem) {
+  .statisticsLoadingPanelGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 40rem) {
+  .statisticsLoadingTotalsRow {
+    gap: var(--space-3);
+  }
+
+  .statisticsLoadingTile {
+    height: 5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statisticsLoadingLineShort,
+  .statisticsLoadingLineWide,
+  .statisticsLoadingLineFull {
+    animation: none;
+  }
+}

@@ -2,8 +2,9 @@ import styles from "./CloseDowntimeLoading.module.css";
 
 export function CloseDowntimeLoading() {
   return (
-    <p role="status" className={styles.closeDowntimeLoadingMessage}>
-      Loading downtime...
-    </p>
+    <div role="status" className={styles.closeDowntimeLoadingPanel}>
+      <span aria-hidden="true" className={styles.closeDowntimeLoadingSpinner} />
+      <p className={styles.closeDowntimeLoadingText}>Loading downtime...</p>
+    </div>
   );
 }

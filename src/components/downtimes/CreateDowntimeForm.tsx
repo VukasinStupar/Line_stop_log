@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { DOWNTIME_CAUSES, DOWNTIME_CAUSE_LABELS, DOWNTIME_LINES, PENDING_DOWNTIME_LABEL } from "@/domain/downtime";
 import { DOWNTIME_COMMENT_MAX_LENGTH } from "@/domain/downtimeValidation";
 import { AppButton } from "@/components/ui/AppButton";
@@ -20,82 +21,108 @@ const CAUSE_OPTIONS: AppSelectOption[] = DOWNTIME_CAUSES.map((cause) => ({
 
 const END_DATE_HINT = `Leave empty if the line is still stopped. It will be shown as ${PENDING_DOWNTIME_LABEL}.`;
 
+const END_DATE_DISABLED_HINT = "Enter the start date first";
+
 const COMMENT_ROWS = 5;
 
 export function CreateDowntimeForm() {
+  const sectionTitleIdPrefix = useId();
+  const lineSectionTitleId = `${sectionTitleIdPrefix}line-section-title`;
+  const timeSectionTitleId = `${sectionTitleIdPrefix}time-section-title`;
+  const reasonSectionTitleId = `${sectionTitleIdPrefix}reason-section-title`;
   const {
     commentLength,
     selectedCause,
+    isEndDateEnabled,
+    earliestSelectableEndDateTime,
     formError,
     isSaving,
     latestSelectableDateTime,
     getFieldProps,
-    refreshLatestSelectableDateTime,
+    getDateFieldProps,
     submit,
   } = useCreateDowntimeForm();
 
   return (
-    <form noValidate onSubmit={submit} className={styles.createDowntimeForm}>
+    <form noValidate onSubmit={submit} className={styles.createDowntimeFormPanel}>
       {formError && (
-        <p role="alert" className={styles.createDowntimeFormError}>
+        <p role="alert" className={styles.createDowntimeFormAlert}>
           {formError}
         </p>
       )}
-      <AppSelect
-        label="Line"
-        options={LINE_OPTIONS}
-        placeholder="Select a line"
-        required
-        className={styles.createDowntimeFormLineField}
-        controlClassName={styles.createDowntimeFormLineSelect}
-        {...getFieldProps("line")}
-      />
-      <div className={styles.createDowntimeFormDateRow}>
-        <AppDateTimeInput
-          label="Start date"
+      <div role="group" aria-labelledby={lineSectionTitleId} className={styles.createDowntimeFormLineSection}>
+        <h2 id={lineSectionTitleId} className={styles.createDowntimeFormLineSectionTitle}>
+          Production line
+        </h2>
+        <AppSelect
+          label="Line"
+          options={LINE_OPTIONS}
+          placeholder="Select a line"
           required
-          max={latestSelectableDateTime}
-          onFocus={refreshLatestSelectableDateTime}
-          className={styles.createDowntimeFormStartDateField}
-          controlClassName={styles.createDowntimeFormStartDateInput}
-          {...getFieldProps("startDate")}
-        />
-        <AppDateTimeInput
-          label="End date (optional)"
-          hint={END_DATE_HINT}
-          max={latestSelectableDateTime}
-          onFocus={refreshLatestSelectableDateTime}
-          className={styles.createDowntimeFormEndDateField}
-          controlClassName={styles.createDowntimeFormEndDateInput}
-          {...getFieldProps("endDate")}
+          className={styles.createDowntimeFormLineGroup}
+          controlClassName={styles.createDowntimeFormLineControl}
+          {...getFieldProps("line")}
         />
       </div>
-      <AppSelect
-        label="Cause"
-        options={CAUSE_OPTIONS}
-        placeholder="Select a cause"
-        required
-        className={styles.createDowntimeFormCauseField}
-        controlClassName={styles.createDowntimeFormCauseSelect}
-        {...getFieldProps("cause")}
-      />
-      <AppTextarea
-        label="Comment"
-        required
-        rows={COMMENT_ROWS}
-        placeholder={getDowntimeCommentPlaceholder(selectedCause)}
-        maxLength={DOWNTIME_COMMENT_MAX_LENGTH}
-        hint={`${commentLength} / ${DOWNTIME_COMMENT_MAX_LENGTH} characters`}
-        hintClassName={styles.createDowntimeFormCommentCounter}
-        className={styles.createDowntimeFormCommentField}
-        controlClassName={styles.createDowntimeFormCommentTextarea}
-        {...getFieldProps("comment")}
-      />
-      <div className={styles.createDowntimeFormActions}>
-        <AppLinkButton href="/" variant="secondary" className={styles.createDowntimeFormCancelButton}>
+      <div role="group" aria-labelledby={timeSectionTitleId} className={styles.createDowntimeFormTimeSection}>
+        <h2 id={timeSectionTitleId} className={styles.createDowntimeFormTimeSectionTitle}>
+          Time
+        </h2>
+        <div className={styles.createDowntimeFormDateGrid}>
+          <AppDateTimeInput
+            label="Start date"
+            max={latestSelectableDateTime}
+            className={styles.createDowntimeFormStartDateGroup}
+            controlClassName={styles.createDowntimeFormStartDateControl}
+            {...getDateFieldProps("startDate")}
+          />
+          <AppDateTimeInput
+            label="End date (optional)"
+            hint={isEndDateEnabled ? END_DATE_HINT : END_DATE_DISABLED_HINT}
+            disabled={!isEndDateEnabled}
+            min={earliestSelectableEndDateTime}
+            max={latestSelectableDateTime}
+            clearable
+            pickerTitle="Choose end date"
+            className={styles.createDowntimeFormEndDateGroup}
+            controlClassName={styles.createDowntimeFormEndDateControl}
+            {...getDateFieldProps("endDate")}
+          />
+        </div>
+      </div>
+      <div role="group" aria-labelledby={reasonSectionTitleId} className={styles.createDowntimeFormReasonSection}>
+        <h2 id={reasonSectionTitleId} className={styles.createDowntimeFormReasonSectionTitle}>
+          Reason
+        </h2>
+        <div className={styles.createDowntimeFormReasonFields}>
+          <AppSelect
+            label="Cause"
+            options={CAUSE_OPTIONS}
+            placeholder="Select a cause"
+            required
+            className={styles.createDowntimeFormCauseGroup}
+            controlClassName={styles.createDowntimeFormCauseControl}
+            {...getFieldProps("cause")}
+          />
+          <AppTextarea
+            label="Comment"
+            required
+            rows={COMMENT_ROWS}
+            placeholder={getDowntimeCommentPlaceholder(selectedCause)}
+            maxLength={DOWNTIME_COMMENT_MAX_LENGTH}
+            hint={`${commentLength} / ${DOWNTIME_COMMENT_MAX_LENGTH} characters`}
+            hintClassName={styles.createDowntimeFormCommentCharacterCount}
+            className={styles.createDowntimeFormCommentGroup}
+            controlClassName={styles.createDowntimeFormCommentControl}
+            {...getFieldProps("comment")}
+          />
+        </div>
+      </div>
+      <div className={styles.createDowntimeFormFooter}>
+        <AppLinkButton href="/" variant="secondary" className={styles.createDowntimeFormCancelAction}>
           Cancel
         </AppLinkButton>
-        <AppButton type="submit" disabled={isSaving} className={styles.createDowntimeFormSaveButton}>
+        <AppButton type="submit" disabled={isSaving} className={styles.createDowntimeFormSaveAction}>
           {isSaving ? "Saving..." : "Save"}
         </AppButton>
       </div>

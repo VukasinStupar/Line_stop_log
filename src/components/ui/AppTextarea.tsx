@@ -6,6 +6,7 @@ import styles from "./AppTextarea.module.css";
 type AppTextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   label: string;
   controlClassName?: string;
+  testId?: string;
   hint?: string;
   hintClassName?: string;
   errorMessage?: string;
@@ -16,6 +17,7 @@ export function AppTextarea({
   className,
   controlClassName,
   id,
+  testId,
   hint,
   hintClassName,
   errorMessage,
@@ -27,27 +29,28 @@ export function AppTextarea({
     errorMessage,
   });
   return (
-    <div className={joinClassNames(styles.appTextareaField, className)}>
-      <label htmlFor={controlId} className={styles.appTextareaLabel}>
+    <div className={joinClassNames(styles.appTextareaWrapper, className)}>
+      <label htmlFor={controlId} className={styles.appTextareaFieldLabel}>
         {label}
       </label>
       <textarea
         id={controlId}
+        data-testid={testId}
         className={joinClassNames(
-          styles.appTextareaControl,
-          hasError && styles.appTextareaControlInvalid,
+          styles.appTextareaBox,
+          hasError && styles.appTextareaBoxInvalid,
           controlClassName,
         )}
         {...controlAccessibilityProps}
         {...textareaProps}
       />
       {hint && (
-        <p id={hintId} className={joinClassNames(styles.appTextareaHint, hintClassName)}>
+        <p id={hintId} className={joinClassNames(styles.appTextareaFieldHint, hintClassName)}>
           {hint}
         </p>
       )}
       {hasError && (
-        <p id={errorId} className={styles.appTextareaErrorMessage}>
+        <p id={errorId} className={styles.appTextareaFieldError}>
           {errorMessage}
         </p>
       )}

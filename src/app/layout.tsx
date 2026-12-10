@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 import { APP_NAME } from "@/components/layout/appName";
+import { FilterParamsResetOnReturn } from "@/components/layout/FilterParamsResetOnReturn";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import "./globals.css";
@@ -24,10 +26,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body className={styles.rootLayoutBody}>
+      <body className={styles.rootLayoutPage}>
         <SiteHeader />
-        <div className={styles.rootLayoutContent}>{children}</div>
+        <div className={styles.rootLayoutContentArea}>{children}</div>
         <SiteFooter />
+        <Suspense fallback={null}>
+          <FilterParamsResetOnReturn />
+        </Suspense>
       </body>
     </html>
   );

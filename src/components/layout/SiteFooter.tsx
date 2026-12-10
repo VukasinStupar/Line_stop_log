@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import { APP_NAME } from "./appName";
+import { APP_NAME, APP_TAGLINE } from "./appName";
 import styles from "./SiteFooter.module.css";
 
 async function getCurrentYear(): Promise<number> {
@@ -11,10 +11,13 @@ async function getCurrentYear(): Promise<number> {
 export async function SiteFooter() {
   const currentYear = await getCurrentYear();
   return (
-    <footer className={styles.siteFooter}>
-      <p className={styles.siteFooterContent}>
-        {APP_NAME} &middot; {currentYear}
-      </p>
+    <footer className={styles.siteFooterBar}>
+      <div className={styles.siteFooterInner}>
+        <p className={styles.siteFooterAppName}>
+          {APP_NAME} &middot; {currentYear}
+        </p>
+        <p className={styles.siteFooterTagline}>{APP_TAGLINE}</p>
+      </div>
     </footer>
   );
 }

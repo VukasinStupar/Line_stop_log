@@ -1,3 +1,4 @@
+import { ResetOnLeave } from "@/components/layout/ResetOnLeave";
 import { DOWNTIME_CLOSE_MESSAGES } from "@/domain/closeDowntimeValidation";
 import { getDowntimeById } from "@/server/downtimeService";
 import { CloseDowntimeForm } from "./CloseDowntimeForm";
@@ -22,7 +23,9 @@ export async function CloseDowntimeContent({ params }: CloseDowntimeContentProps
   return (
     <>
       <DowntimeCloseSummary downtime={downtime} />
-      <CloseDowntimeForm downtimeId={downtime.id} startDate={downtime.startDate} />
+      <ResetOnLeave>
+        <CloseDowntimeForm downtimeId={downtime.id} startDate={downtime.startDate} />
+      </ResetOnLeave>
     </>
   );
 }

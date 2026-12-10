@@ -16,30 +16,29 @@ function getCloseDowntimeHref(downtimeId: number): string {
 
 export function DowntimeCard({ downtime }: DowntimeCardProps) {
   const durationMinutes = calculateDowntimeDurationMinutes(downtime);
-  const isOngoing = downtime.endDate === null;
+  const isPending = downtime.endDate === null;
   const cardClassName = joinClassNames(
-    styles.downtimeCard,
-    isOngoing && styles.downtimeCardOngoing,
-    isOngoing && styles.downtimeCardClosable,
+    styles.downtimeCardTile,
+    isPending ? styles.downtimeCardTilePending : styles.downtimeCardTileClosed,
   );
 
   const card = (
     <AppCard className={cardClassName}>
-      <header className={styles.downtimeCardHeader}>
-        <h2 className={styles.downtimeCardTitle}>Line {downtime.line}</h2>
-        {isOngoing && <span className={styles.downtimeCardOngoingBadge}>{PENDING_DOWNTIME_LABEL}</span>}
+      <header className={styles.downtimeCardTop}>
+        <h2 className={styles.downtimeCardLineHeading}>Line {downtime.line}</h2>
+        {isPending && <span className={styles.downtimeCardPendingBadge}>{PENDING_DOWNTIME_LABEL}</span>}
       </header>
-      <p className={styles.downtimeCardCause}>{DOWNTIME_CAUSE_LABELS[downtime.cause]}</p>
-      <dl className={styles.downtimeCardDetails}>
-        <div className={styles.downtimeCardDetail}>
-          <dt className={styles.downtimeCardDetailTerm}>Start</dt>
-          <dd className={styles.downtimeCardDetailValue}>
+      <p className={styles.downtimeCardCauseText}>{DOWNTIME_CAUSE_LABELS[downtime.cause]}</p>
+      <dl className={styles.downtimeCardFacts}>
+        <div className={styles.downtimeCardFactRow}>
+          <dt className={styles.downtimeCardFactName}>Start</dt>
+          <dd className={styles.downtimeCardFactValue}>
             <time dateTime={downtime.startDate}>{formatDowntimeDate(downtime.startDate)}</time>
           </dd>
         </div>
-        <div className={styles.downtimeCardDetail}>
-          <dt className={styles.downtimeCardDetailTerm}>End</dt>
-          <dd className={styles.downtimeCardDetailValue}>
+        <div className={styles.downtimeCardFactRow}>
+          <dt className={styles.downtimeCardFactName}>End</dt>
+          <dd className={isPending ? styles.downtimeCardFactValuePending : styles.downtimeCardFactValue}>
             {downtime.endDate === null ? (
               PENDING_DOWNTIME_LABEL
             ) : (
@@ -47,24 +46,28 @@ export function DowntimeCard({ downtime }: DowntimeCardProps) {
             )}
           </dd>
         </div>
-        <div className={styles.downtimeCardDetail}>
-          <dt className={styles.downtimeCardDetailTerm}>Duration</dt>
-          <dd className={styles.downtimeCardDurationValue}>
+        <div className={styles.downtimeCardDurationRow}>
+          <dt className={styles.downtimeCardDurationName}>Duration</dt>
+          <dd className={isPending ? styles.downtimeCardDurationPending : styles.downtimeCardDurationAmount}>
             {durationMinutes === null ? PENDING_DOWNTIME_LABEL : formatDowntimeDuration(durationMinutes)}
           </dd>
         </div>
       </dl>
-      {downtime.comment && <p className={styles.downtimeCardComment}>{downtime.comment}</p>}
-      {isOngoing && <p className={styles.downtimeCardCloseHint}>Click to close</p>}
+      {downtime.comment && <p className={styles.downtimeCardCommentText}>{downtime.comment}</p>}
+      {isPending && (
+        <p className={styles.downtimeCardCloseCallToAction}>
+          Close downtime <span aria-hidden="true">&rarr;</span>
+        </p>
+      )}
     </AppCard>
   );
 
-  if (!isOngoing) {
+  if (!isPending) {
     return card;
   }
 
   return (
-    <Link href={getCloseDowntimeHref(downtime.id)} className={styles.downtimeCardCloseLink}>
+    <Link href={getCloseDowntimeHref(downtime.id)} className={styles.downtimeCardPendingLink}>
       {card}
     </Link>
   );

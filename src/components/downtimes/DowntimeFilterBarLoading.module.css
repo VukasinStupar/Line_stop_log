@@ -1,10 +1,37 @@
-.downtimeFilterBarLoadingMessage {
+.downtimeFilterBarLoadingPanel {
   display: flex;
   align-items: center;
-  min-height: 6.5rem;
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-medium);
+  gap: var(--space-3);
+  min-height: 7.5rem;
+  padding: var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
   background: var(--color-surface);
-  color: var(--color-muted);
+  box-shadow: var(--shadow-raised);
+}
+
+.downtimeFilterBarLoadingSpinner {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 3px solid var(--color-brand-soft-line);
+  border-top-color: var(--color-brand);
+  border-radius: var(--radius-pill);
+  animation: downtimeFilterBarLoadingRotation 0.8s linear infinite;
+}
+
+.downtimeFilterBarLoadingText {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+@keyframes downtimeFilterBarLoadingRotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .downtimeFilterBarLoadingSpinner {
+    animation: none;
+  }
 }

@@ -2,15 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import {
-  describeDowntimeOverlap,
-  parseDowntimeForm,
-  type DowntimeFormField,
-  type DowntimeFormValues,
-  type ValidDowntimeInput,
-} from "@/domain/downtimeValidation";
+import type { DowntimeFormField, DowntimeFormValues } from "@/domain/downtimeValidation";
 import type { CreateDowntimeActionState } from "@/server/createDowntimeActionState";
-import { createDowntimeWithoutOverlap, type CreateDowntimeOutcome } from "@/server/downtimeService";
+import { createDowntime, type CreateDowntimeOutcome } from "@/server/downtimeService";
 
 const DOWNTIME_LIST_PATH = "/";
 const CREATE_DOWNTIME_FAILED_MESSAGE = "The downtime could not be saved. Please try again.";
@@ -30,9 +24,9 @@ function readDowntimeFormValues(formData: FormData): DowntimeFormValues {
   };
 }
 
-function trySaveDowntime(input: ValidDowntimeInput): CreateDowntimeOutcome | null {
+function trySaveDowntime(values: DowntimeFormValues): CreateDowntimeOutcome | null {
   try {
-    return createDowntimeWithoutOverlap(input);
+    return createDowntime(values);
   } catch (error) {
     console.error("Failed to create downtime", error);
     return null;
@@ -44,16 +38,12 @@ export async function createDowntimeAction(
   formData: FormData,
 ): Promise<CreateDowntimeActionState> {
   const values = readDowntimeFormValues(formData);
-  const validation = parseDowntimeForm(values);
-  if (!validation.success) {
-    return { values, fieldErrors: validation.fieldErrors, formError: null };
-  }
-  const outcome = trySaveDowntime(validation.input);
+  const outcome = trySaveDowntime(values);
   if (outcome === null) {
     return { values, fieldErrors: {}, formError: CREATE_DOWNTIME_FAILED_MESSAGE };
   }
-  if (outcome.status === "overlap") {
-    return { values, fieldErrors: { startDate: describeDowntimeOverlap(outcome.conflict) }, formError: null };
+  if (outcome.status !== "created") {
+    return { values, fieldErrors: outcome.fieldErrors, formError: null };
   }
   revalidatePath(DOWNTIME_LIST_PATH);
   redirect(DOWNTIME_LIST_PATH);

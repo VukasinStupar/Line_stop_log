@@ -12,6 +12,8 @@ export type DowntimeFormValues = Record<DowntimeFormField, string>;
 
 export type DowntimeFieldErrors = Partial<Record<DowntimeFormField, string>>;
 
+export type DowntimeFormInput = Partial<Record<DowntimeFormField, unknown>>;
+
 export type ValidDowntimeInput = {
   line: DowntimeLine;
   startDate: string;
@@ -54,44 +56,50 @@ export function isUtcIsoDate(value: string): boolean {
   return !Number.isNaN(timestamp) && new Date(timestamp).toISOString() === value;
 }
 
-function isEmpty(value: string): boolean {
-  return value === "";
+function isMissing(value: unknown): boolean {
+  return value === undefined || value === null;
 }
 
-function emptyToNull(value: string): string | null {
-  return isEmpty(value) ? null : value;
+function toPendingWhenEmpty(value: string | null | undefined): string | null {
+  return value === undefined || value === null || value === "" ? null : value;
 }
 
-function createDowntimeFormSchema(nowMs: number) {
+function createDowntimeFieldSchemas(nowMs: number) {
   const isNotInFuture = (value: string) => Date.parse(value) <= nowMs;
-  return z
-    .object({
-      line: z.coerce
-        .number({ error: messages.lineRequired })
-        .pipe(z.literal(DOWNTIME_LINES, { error: messages.lineRequired })),
-      startDate: z
-        .string({ error: messages.startDateRequired })
-        .min(1, { error: messages.startDateRequired, abort: true })
-        .refine(isUtcIsoDate, { error: messages.startDateInvalid, abort: true })
-        .refine(isNotInFuture, { error: messages.startDateInFuture }),
-      endDate: z
-        .string({ error: messages.endDateInvalid })
-        .refine((value) => isEmpty(value) || isUtcIsoDate(value), { error: messages.endDateInvalid, abort: true })
-        .refine((value) => isEmpty(value) || isNotInFuture(value), { error: messages.endDateInFuture })
-        .transform(emptyToNull),
-      cause: z.enum(DOWNTIME_CAUSES, { error: messages.causeRequired }),
-      comment: z
-        .string({ error: messages.commentRequired })
-        .trim()
-        .min(1, { error: messages.commentRequired })
-        .max(DOWNTIME_COMMENT_MAX_LENGTH, { error: messages.commentTooLong }),
-    })
-    .superRefine(({ startDate, endDate }, context) => {
-      const endDateRangeError = endDate === null ? null : findEndDateRangeError(startDate, endDate);
-      if (endDateRangeError !== null) {
-        context.addIssue({ code: "custom", path: ["endDate"], message: endDateRangeError });
-      }
-    });
+  return {
+    line: z
+      .union([z.number(), z.string()], { error: messages.lineRequired })
+      .transform(Number)
+      .pipe(z.literal(DOWNTIME_LINES, { error: messages.lineRequired })),
+    startDate: z
+      .string({ error: (issue) => (isMissing(issue.input) ? messages.startDateRequired : messages.startDateInvalid) })
+      .min(1, { error: messages.startDateRequired, abort: true })
+      .refine(isUtcIsoDate, { error: messages.startDateInvalid, abort: true })
+      .refine(isNotInFuture, { error: messages.startDateInFuture }),
+    endDate: z
+      .string({ error: messages.endDateInvalid })
+      .nullish()
+      .transform(toPendingWhenEmpty)
+      .refine((value) => value === null || isUtcIsoDate(value), { error: messages.endDateInvalid, abort: true })
+      .refine((value) => value === null || isNotInFuture(value), { error: messages.endDateInFuture }),
+    cause: z.enum(DOWNTIME_CAUSES, { error: messages.causeRequired }),
+    comment: z
+      .string({ error: messages.commentRequired })
+      .trim()
+      .min(1, { error: messages.commentRequired })
+      .max(DOWNTIME_COMMENT_MAX_LENGTH, { error: messages.commentTooLong }),
+  };
+}
+
+type DowntimeFieldSchemas = ReturnType<typeof createDowntimeFieldSchemas>;
+
+function findDowntimeDatePairError(fieldSchemas: DowntimeFieldSchemas, values: DowntimeFormInput): string | null {
+  const startDate = fieldSchemas.startDate.safeParse(values.startDate);
+  const endDate = fieldSchemas.endDate.safeParse(values.endDate);
+  if (!startDate.success || !endDate.success || endDate.data === null) {
+    return null;
+  }
+  return findEndDateRangeError(startDate.data, endDate.data);
 }
 
 export function findEndDateRangeError(startDate: string, endDate: string): string | null {
@@ -117,7 +125,7 @@ function formatOverlapDate(isoDate: string): string {
 export function describeDowntimeOverlap(conflict: Pick<Downtime, "line" | "startDate" | "endDate">): string {
   const start = formatOverlapDate(conflict.startDate);
   if (conflict.endDate === null) {
-    return `Line ${conflict.line} has a pending downtime since ${start}; close it first`;
+    return `Line ${conflict.line} has a pending downtime since ${start}; the time from then on is taken`;
   }
   return `Line ${conflict.line} already has a downtime from ${start} to ${formatOverlapDate(conflict.endDate)}`;
 }
@@ -137,12 +145,15 @@ function toFirstErrorPerField(issues: readonly z.core.$ZodIssue[]): DowntimeFiel
   return fieldErrors;
 }
 
-export function parseDowntimeForm(values: DowntimeFormValues, now: Date = new Date()): DowntimeValidationResult {
-  const result = createDowntimeFormSchema(now.getTime()).safeParse(values);
-  if (result.success) {
+export function parseDowntimeForm(values: DowntimeFormInput, now: Date = new Date()): DowntimeValidationResult {
+  const fieldSchemas = createDowntimeFieldSchemas(now.getTime());
+  const result = z.object(fieldSchemas).safeParse(values);
+  const datePairError = findDowntimeDatePairError(fieldSchemas, values);
+  if (result.success && datePairError === null) {
     return { success: true, input: result.data };
   }
-  return { success: false, fieldErrors: toFirstErrorPerField(result.error.issues) };
+  const fieldErrors = result.success ? {} : toFirstErrorPerField(result.error.issues);
+  return { success: false, fieldErrors: datePairError === null ? fieldErrors : { ...fieldErrors, endDate: datePairError } };
 }
 
 export function validateDowntimeForm(values: DowntimeFormValues, now: Date = new Date()): DowntimeFieldErrors {

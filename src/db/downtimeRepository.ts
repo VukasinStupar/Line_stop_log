@@ -1,4 +1,15 @@
+import type { Statement } from "better-sqlite3";
 import { db } from "./client";
+
+function prepareOnFirstUse<StatementParameters extends unknown[], StatementResult>(
+  sql: string,
+): () => Statement<StatementParameters, StatementResult> {
+  let preparedStatement: Statement<StatementParameters, StatementResult> | undefined;
+  return () => {
+    preparedStatement ??= db.prepare<StatementParameters, StatementResult>(sql);
+    return preparedStatement;
+  };
+}
 
 export type DowntimeRecord = {
   id: number;
@@ -30,7 +41,7 @@ function buildDowntimeListQuery(filters: DowntimeListFilters): string {
     conditions.push("line = @line");
   }
   if (filters.from !== undefined) {
-    conditions.push("start_date >= @from");
+    conditions.push("(end_date IS NULL OR end_date >= @from)");
   }
   if (filters.to !== undefined) {
     conditions.push("start_date <= @to");
@@ -58,14 +69,14 @@ export function listDowntimesNewestFirst(filters: DowntimeListFilters = {}): Dow
   return db.prepare<[DowntimeListFilters], DowntimeRecord>(buildDowntimeListQuery(filters)).all(parameters);
 }
 
-const selectDowntimeById = db.prepare<[{ id: number }], DowntimeRecord>(`
+const selectDowntimeById = prepareOnFirstUse<[{ id: number }], DowntimeRecord>(`
   SELECT ${downtimeRecordColumns}
   FROM downtimes
   WHERE id = @id
 `);
 
 export function findDowntimeById(id: number): DowntimeRecord | null {
-  return selectDowntimeById.get({ id }) ?? null;
+  return selectDowntimeById().get({ id }) ?? null;
 }
 
 export type DowntimeOverlapQuery = {
@@ -75,7 +86,7 @@ export type DowntimeOverlapQuery = {
   excludeId?: number;
 };
 
-const selectFirstOverlappingDowntime = db.prepare<
+const selectFirstOverlappingDowntime = prepareOnFirstUse<
   [{ line: number; startDate: string; endDate: string | null; excludeId: number | null }],
   DowntimeRecord
 >(`
@@ -91,7 +102,7 @@ const selectFirstOverlappingDowntime = db.prepare<
 
 export function findOverlappingDowntime(query: DowntimeOverlapQuery): DowntimeRecord | null {
   return (
-    selectFirstOverlappingDowntime.get({
+    selectFirstOverlappingDowntime().get({
       line: query.line,
       startDate: query.startDate,
       endDate: query.endDate,
@@ -108,14 +119,14 @@ export type NewDowntimeRecordInput = {
   comment: string;
 };
 
-const insertDowntimeReturningRecord = db.prepare<[NewDowntimeRecordInput], DowntimeRecord>(`
+const insertDowntimeReturningRecord = prepareOnFirstUse<[NewDowntimeRecordInput], DowntimeRecord>(`
   INSERT INTO downtimes (line, start_date, end_date, cause, comment)
   VALUES (@line, @startDate, @endDate, @cause, @comment)
   RETURNING ${downtimeRecordColumns}
 `);
 
 export function insertDowntime(input: NewDowntimeRecordInput): DowntimeRecord {
-  const createdDowntime = insertDowntimeReturningRecord.get({
+  const createdDowntime = insertDowntimeReturningRecord().get({
     line: input.line,
     startDate: input.startDate,
     endDate: input.endDate,
@@ -128,7 +139,7 @@ export function insertDowntime(input: NewDowntimeRecordInput): DowntimeRecord {
   return createdDowntime;
 }
 
-const updatePendingDowntimeEndDate = db.prepare<[{ id: number; endDate: string }], DowntimeRecord>(`
+const updatePendingDowntimeEndDate = prepareOnFirstUse<[{ id: number; endDate: string }], DowntimeRecord>(`
   UPDATE downtimes
   SET end_date = @endDate
   WHERE id = @id AND end_date IS NULL
@@ -136,17 +147,5 @@ const updatePendingDowntimeEndDate = db.prepare<[{ id: number; endDate: string }
 `);
 
 export function closePendingDowntime(id: number, endDate: string): DowntimeRecord | null {
-  return updatePendingDowntimeEndDate.get({ id, endDate }) ?? null;
-}
-
-const selectEarliestPendingDowntimeOnLine = db.prepare<[{ line: number }], DowntimeRecord>(`
-  SELECT ${downtimeRecordColumns}
-  FROM downtimes
-  WHERE line = @line AND end_date IS NULL
-  ORDER BY start_date ASC, id ASC
-  LIMIT 1
-`);
-
-export function findPendingDowntimeOnLine(line: number): DowntimeRecord | null {
-  return selectEarliestPendingDowntimeOnLine.get({ line }) ?? null;
+  return updatePendingDowntimeEndDate().get({ id, endDate }) ?? null;
 }

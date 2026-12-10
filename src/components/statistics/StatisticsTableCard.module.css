@@ -1,0 +1,131 @@
+.statisticsTableCardPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.statisticsTableCardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.statisticsTableCardHeading {
+  font-size: var(--font-size-large);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+.statisticsTableCardCaption {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-caption);
+}
+
+.statisticsTableCardGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.statisticsTableCardScroller {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.statisticsTableCardTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.statisticsTableCardTableCaption {
+  padding-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-label);
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.statisticsTableCardHeadRow {
+  border-bottom: 2px solid var(--color-line-strong);
+}
+
+.statisticsTableCardNameHeading {
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+}
+
+.statisticsTableCardNumberHeading {
+  padding: var(--space-2) 0 var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.statisticsTableCardBodyRow {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.statisticsTableCardRowName {
+  padding: var(--space-3) var(--space-2) var(--space-3) 0;
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+}
+
+.statisticsTableCardNumberCell {
+  padding: var(--space-3) 0 var(--space-3) var(--space-3);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.statisticsTableCardTotalRow {
+  background: var(--color-surface-subtle);
+}
+
+.statisticsTableCardTotalName {
+  padding: var(--space-3) var(--space-2) var(--space-3) 0;
+  font-weight: var(--font-weight-bold);
+  text-align: left;
+}
+
+.statisticsTableCardTotalCell {
+  padding: var(--space-3) 0 var(--space-3) var(--space-3);
+  font-weight: var(--font-weight-bold);
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 64rem) {
+  .statisticsTableCardGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 40rem) {
+  .statisticsTableCardPanel {
+    padding: var(--space-4);
+  }
+
+  .statisticsTableCardNumberHeading {
+    padding-left: var(--space-2);
+  }
+
+  .statisticsTableCardNumberCell {
+    padding-left: var(--space-2);
+  }
+
+  .statisticsTableCardTotalCell {
+    padding-left: var(--space-2);
+  }
+}

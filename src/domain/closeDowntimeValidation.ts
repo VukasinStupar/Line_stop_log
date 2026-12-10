@@ -15,30 +15,33 @@ export const DOWNTIME_CLOSE_MESSAGES = {
   alreadyClosed: "This downtime is already closed",
 } as const;
 
-function findCloseEndDateError(endDate: string, startDate: string, nowMs: number): string | null {
-  const messages = DOWNTIME_VALIDATION_MESSAGES;
-  if (endDate === "") {
-    return messages.endDateRequired;
-  }
-  if (!isUtcIsoDate(endDate)) {
-    return messages.endDateInvalid;
-  }
+export type CloseDowntimeInput = { endDate?: unknown };
+
+function findValidCloseEndDateError(endDate: string, startDate: string, nowMs: number): string | null {
   if (Date.parse(endDate) > nowMs) {
-    return messages.endDateInFuture;
+    return DOWNTIME_VALIDATION_MESSAGES.endDateInFuture;
   }
   return findEndDateRangeError(startDate, endDate);
 }
 
+function toCloseFailure(message: string): CloseDowntimeValidationResult {
+  return { success: false, fieldErrors: { endDate: message } };
+}
+
 export function parseCloseDowntimeForm(
-  values: CloseDowntimeFormValues,
+  values: CloseDowntimeInput,
   startDate: string,
   now: Date = new Date(),
 ): CloseDowntimeValidationResult {
-  const endDateError = findCloseEndDateError(values.endDate, startDate, now.getTime());
-  if (endDateError !== null) {
-    return { success: false, fieldErrors: { endDate: endDateError } };
+  const { endDate } = values;
+  if (endDate === undefined || endDate === null || endDate === "") {
+    return toCloseFailure(DOWNTIME_VALIDATION_MESSAGES.endDateRequired);
   }
-  return { success: true, endDate: values.endDate };
+  if (typeof endDate !== "string" || !isUtcIsoDate(endDate)) {
+    return toCloseFailure(DOWNTIME_VALIDATION_MESSAGES.endDateInvalid);
+  }
+  const endDateError = findValidCloseEndDateError(endDate, startDate, now.getTime());
+  return endDateError === null ? { success: true, endDate } : toCloseFailure(endDateError);
 }
 
 export function validateCloseDowntimeForm(

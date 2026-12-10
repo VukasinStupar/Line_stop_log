@@ -1,0 +1,53 @@
+.statisticsColumnChartFigure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+}
+
+.statisticsColumnChartCaption {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.statisticsColumnChartScroller {
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+}
+
+.statisticsColumnChartCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.statisticsColumnChartColumn {
+  fill: var(--color-brand);
+}
+
+.statisticsColumnChartValue {
+  fill: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+}
+
+.statisticsColumnChartLabel {
+  fill: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: var(--font-weight-semibold);
+  text-anchor: middle;
+}
+
+.statisticsColumnChartBaseline {
+  stroke: var(--color-line-strong);
+  stroke-width: 2;
+}

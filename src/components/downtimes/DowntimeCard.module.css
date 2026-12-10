@@ -1,114 +1,186 @@
-.downtimeCard {
+.downtimeCardTile {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   height: 100%;
-  border-left: 6px solid var(--color-border);
+  padding: var(--space-5);
+  border-left-width: var(--accent-bar-width);
+  border-left-style: solid;
 }
 
-.downtimeCardOngoing {
-  border-color: var(--color-ongoing-border);
-  border-left-color: var(--color-ongoing);
-  background: var(--color-ongoing-surface);
+.downtimeCardTileClosed {
+  border-left-color: var(--color-brand);
 }
 
-.downtimeCardHeader {
+.downtimeCardTilePending {
+  border-color: var(--color-pending-line);
+  border-left-color: var(--color-pending-strong);
+  background: var(--color-pending-surface);
+  transition:
+    box-shadow var(--transition-quick),
+    transform var(--transition-quick);
+}
+
+.downtimeCardTop {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
 }
 
-.downtimeCardTitle {
+.downtimeCardLineHeading {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.downtimeCardPendingBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-pending-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-pending-badge);
+  color: var(--color-pending-text);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.downtimeCardPendingBadge::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-pending-strong);
+}
+
+.downtimeCardCauseText {
+  font-size: var(--font-size-large);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+.downtimeCardFacts {
+  display: flex;
+  flex-direction: column;
+}
+
+.downtimeCardFactRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.downtimeCardFactName {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.downtimeCardFactValue {
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.downtimeCardFactValuePending {
+  color: var(--color-pending-text);
+  font-weight: var(--font-weight-bold);
+  text-align: right;
+}
+
+.downtimeCardDurationRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+}
+
+.downtimeCardDurationName {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.downtimeCardDurationAmount {
+  color: var(--color-brand-active);
+  font-size: var(--font-size-large);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.downtimeCardDurationPending {
+  color: var(--color-pending-text);
   font-size: var(--font-size-large);
   font-weight: var(--font-weight-bold);
 }
 
-.downtimeCardOngoingBadge {
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--color-ongoing);
-  color: var(--color-on-primary);
+.downtimeCardCommentText {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  font-weight: var(--font-weight-bold);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.downtimeCardCause {
-  font-weight: var(--font-weight-medium);
-}
-
-.downtimeCardDetails {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.downtimeCardDetail {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.downtimeCardDetailTerm {
-  color: var(--color-muted);
-}
-
-.downtimeCardDetailValue {
-  text-align: right;
-}
-
-.downtimeCardDurationValue {
-  font-weight: var(--font-weight-bold);
-  text-align: right;
-}
-
-.downtimeCardComment {
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--color-border);
-  color: var(--color-muted);
   overflow-wrap: anywhere;
 }
 
-.downtimeCardCloseLink {
+.downtimeCardTilePending .downtimeCardCommentText {
+  background: var(--color-surface);
+}
+
+.downtimeCardCloseCallToAction {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  margin-top: auto;
+  border: var(--control-border-width) solid var(--color-pending-strong);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  color: var(--color-pending-text);
+  font-weight: var(--font-weight-bold);
+  transition:
+    background-color var(--transition-quick),
+    color var(--transition-quick);
+}
+
+.downtimeCardPendingLink {
   display: block;
   height: 100%;
-  border-radius: var(--radius-medium);
+  border-radius: var(--radius-large);
   color: inherit;
   text-decoration: none;
 }
 
-.downtimeCardCloseLink:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-focus);
-  outline-offset: 2px;
+.downtimeCardPendingLink:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 3px;
 }
 
-.downtimeCardClosable {
-  transition:
-    box-shadow 0.15s ease,
-    transform 0.15s ease;
-}
-
-.downtimeCardCloseLink:hover .downtimeCardClosable,
-.downtimeCardCloseLink:focus-visible .downtimeCardClosable {
-  box-shadow: 0 6px 16px var(--color-card-hover-shadow);
+.downtimeCardPendingLink:hover .downtimeCardTilePending,
+.downtimeCardPendingLink:focus-visible .downtimeCardTilePending {
+  box-shadow: var(--shadow-floating);
   transform: translateY(-2px);
 }
 
-.downtimeCardCloseHint {
-  margin-top: auto;
-  padding-top: var(--space-2);
-  color: var(--color-ongoing);
-  font-weight: var(--font-weight-bold);
-}
-
-.downtimeCardCloseLink:hover .downtimeCardCloseHint,
-.downtimeCardCloseLink:focus-visible .downtimeCardCloseHint {
-  text-decoration: underline;
+.downtimeCardPendingLink:hover .downtimeCardCloseCallToAction,
+.downtimeCardPendingLink:focus-visible .downtimeCardCloseCallToAction {
+  background: var(--color-pending-strong);
+  color: var(--color-text);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .downtimeCardClosable {
+  .downtimeCardTilePending,
+  .downtimeCardCloseCallToAction {
     transition: none;
   }
 }

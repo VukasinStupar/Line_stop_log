@@ -1,60 +1,84 @@
-.downtimeFilterBar {
+.downtimeFilterBarForm {
   display: grid;
-  grid-template-columns: minmax(9rem, 12rem) repeat(2, minmax(13rem, 1fr)) auto;
-  gap: var(--space-3) var(--space-4);
+  grid-template-columns: minmax(10rem, 13rem) repeat(2, minmax(14rem, 1fr)) auto;
+  gap: var(--space-4);
   align-items: start;
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-medium);
+  padding: var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
   background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
 }
 
-.downtimeFilterBarLineField {
+.downtimeFilterBarLineGroup {
   min-width: 0;
 }
 
-.downtimeFilterBarLineSelect {
-  width: 100%;
+.downtimeFilterBarLineControl {
+  font-weight: var(--font-weight-medium);
 }
 
-.downtimeFilterBarFromField {
+.downtimeFilterBarFromGroup {
   min-width: 0;
 }
 
-.downtimeFilterBarFromInput {
-  width: 100%;
+.downtimeFilterBarFromControl {
+  font-variant-numeric: tabular-nums;
 }
 
-.downtimeFilterBarToField {
+.downtimeFilterBarToGroup {
   min-width: 0;
 }
 
-.downtimeFilterBarToInput {
-  width: 100%;
+.downtimeFilterBarToControl {
+  font-variant-numeric: tabular-nums;
 }
 
-.downtimeFilterBarActions {
+.downtimeFilterBarButtonRow {
   display: flex;
   gap: var(--space-2);
-  padding-top: calc(var(--font-size-base) * var(--line-height-base) + var(--space-1));
+  padding-top: calc(var(--field-label-line-height) + var(--field-gap));
 }
 
-.downtimeFilterBarApplyButton {
-  min-width: 6.5rem;
+.downtimeFilterBarApplyAction {
+  min-width: 7rem;
 }
 
-.downtimeFilterBarClearButton {
-  min-width: 5.5rem;
+.downtimeFilterBarClearAction {
+  min-width: 6rem;
 }
 
-@media (max-width: 60rem) {
-  .downtimeFilterBar {
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+@media (max-width: 64rem) {
+  .downtimeFilterBarForm {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .downtimeFilterBarActions {
+  .downtimeFilterBarButtonRow {
     grid-column: 1 / -1;
     justify-content: flex-end;
-    padding-top: 0;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-line);
+  }
+}
+
+@media (max-width: 40rem) {
+  .downtimeFilterBarForm {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .downtimeFilterBarButtonRow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: var(--space-3);
+  }
+
+  .downtimeFilterBarApplyAction {
+    min-width: 0;
+  }
+
+  .downtimeFilterBarClearAction {
+    min-width: 0;
   }
 }

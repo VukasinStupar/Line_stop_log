@@ -1,21 +1,34 @@
 :root {
-  --color-background: #f3f4f6;
+  --color-page: #f3f5f8;
   --color-surface: #ffffff;
-  --color-foreground: #111827;
-  --color-muted: #4b5563;
-  --color-border: #d1d5db;
-  --color-primary: #1d4ed8;
-  --color-primary-hover: #1e40af;
-  --color-on-primary: #ffffff;
-  --color-focus: #2563eb;
-  --color-ongoing: #b45309;
-  --color-ongoing-surface: #fffbeb;
-  --color-ongoing-border: #f59e0b;
-  --color-danger: #b91c1c;
-  --color-danger-surface: #fef2f2;
-  --color-secondary-hover: #e5e7eb;
-  --color-header-shadow: rgba(17, 24, 39, 0.08);
-  --color-card-hover-shadow: rgba(17, 24, 39, 0.16);
+  --color-surface-subtle: #f7f9fb;
+  --color-surface-sunken: #eceff4;
+  --color-text: #0b1f3a;
+  --color-text-muted: #4a5a70;
+  --color-text-subtle: #66758a;
+  --color-line: #d6dde6;
+  --color-line-strong: #b3bfcd;
+  --color-brand: #0062ad;
+  --color-brand-hover: #004f8c;
+  --color-brand-active: #003f70;
+  --color-brand-soft: #e7f0f9;
+  --color-brand-soft-line: #b9d3ec;
+  --color-on-brand: #ffffff;
+  --color-focus-ring: #2b84e0;
+  --color-pending-text: #7a4800;
+  --color-pending-strong: #e09000;
+  --color-pending-surface: #fff7e6;
+  --color-pending-line: #f2c46b;
+  --color-pending-badge: #fde4a8;
+  --color-error-text: #b3261e;
+  --color-error-surface: #fdeeed;
+  --color-error-line: #e58a83;
+  --color-skeleton: #e3e8ef;
+  --color-skeleton-highlight: #f1f4f8;
+
+  --shadow-raised: 0 1px 2px rgba(11, 31, 58, 0.06), 0 1px 3px rgba(11, 31, 58, 0.06);
+  --shadow-floating: 0 6px 18px rgba(11, 31, 58, 0.1), 0 2px 4px rgba(11, 31, 58, 0.06);
+  --shadow-header: 0 1px 0 rgba(11, 31, 58, 0.04), 0 4px 12px rgba(11, 31, 58, 0.05);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -23,25 +36,44 @@
   --space-4: 1rem;
   --space-5: 1.5rem;
   --space-6: 2rem;
+  --space-7: 3rem;
 
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), monospace;
+  --font-sans: var(--font-geist-sans), "Segoe UI", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-size-caption: 0.8125rem;
   --font-size-small: 0.875rem;
   --font-size-base: 1rem;
+  --font-size-medium: 1.125rem;
   --font-size-large: 1.25rem;
-  --font-size-title: 1.75rem;
+  --font-size-heading: 1.75rem;
+  --font-size-display: 2.25rem;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
+  --font-weight-semibold: 600;
   --font-weight-bold: 700;
+  --line-height-tight: 1.25;
   --line-height-base: 1.5;
+  --letter-spacing-label: 0.06em;
 
   --radius-small: 0.375rem;
-  --radius-medium: 0.75rem;
+  --radius-medium: 0.625rem;
+  --radius-large: 0.875rem;
   --radius-pill: 999px;
 
-  --control-min-height: 2.75rem;
+  --control-height: 3rem;
+  --control-height-large: 3.5rem;
+  --control-border-width: 1.5px;
+  --field-label-line-height: 1.25rem;
+  --field-gap: 0.375rem;
   --focus-ring-width: 3px;
-  --content-max-width: 72rem;
+  --accent-bar-width: 5px;
+  --content-max-width: 76rem;
+  --form-max-width: 50rem;
+  --header-height: 4.5rem;
+  --transition-quick: 0.15s ease;
+  --z-index-popover: 5;
+  --date-time-picker-width: 20rem;
+  --date-time-picker-day-size: 2.5rem;
 }
 
 *,
@@ -54,6 +86,11 @@ html,
 body {
   margin: 0;
   padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 h1,
@@ -80,9 +117,10 @@ textarea {
 }
 
 body {
-  background: var(--color-background);
-  color: var(--color-foreground);
+  background: var(--color-page);
+  color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--font-size-base);
   line-height: var(--line-height-base);
+  -webkit-font-smoothing: antialiased;
 }

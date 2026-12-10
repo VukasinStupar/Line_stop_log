@@ -1,45 +1,41 @@
-import { unstable_rethrow } from "next/navigation";
 import type { NextRequest } from "next/server";
-import type { Downtime } from "@/domain/downtime";
-import { calculateDowntimeDurationMinutes } from "@/domain/downtimeDuration";
 import {
-  DOWNTIME_LIST_FILTER_FIELDS,
-  parseDowntimeSearchParams,
-  type DowntimeSearchParams,
-} from "@/domain/downtimeListFilters";
-import { getDowntimesNewestFirst } from "@/server/downtimeService";
-
-const BAD_REQUEST_STATUS = 400;
-const INTERNAL_SERVER_ERROR_STATUS = 500;
-const INVALID_FILTERS_MESSAGE = "Invalid filters";
-
-function withDurationMinutes(downtime: Downtime) {
-  return { ...downtime, durationMinutes: calculateDowntimeDurationMinutes(downtime) };
-}
-
-function readFirstQueryValues(searchParams: URLSearchParams): DowntimeSearchParams {
-  return Object.fromEntries(
-    DOWNTIME_LIST_FILTER_FIELDS.map((field) => [field, searchParams.get(field) ?? undefined]),
-  );
-}
+  DOWNTIME_API_MESSAGES,
+  badRequestResponse,
+  conflictResponse,
+  createdResponse,
+  okResponse,
+  parseDowntimeFilterQuery,
+  readJsonObjectBody,
+  respondWithServerErrorFallback,
+  toDowntimeApiPayload,
+} from "@/server/downtimeApiResponses";
+import { createDowntime, getDowntimesNewestFirst } from "@/server/downtimeService";
 
 export async function GET(request: NextRequest) {
-  const filters = parseDowntimeSearchParams(readFirstQueryValues(request.nextUrl.searchParams));
-  if (!filters.success) {
-    return Response.json(
-      { error: INVALID_FILTERS_MESSAGE, fieldErrors: filters.fieldErrors },
-      { status: BAD_REQUEST_STATUS },
-    );
-  }
-  try {
+  return respondWithServerErrorFallback("Failed to load downtimes", async () => {
+    const filters = parseDowntimeFilterQuery(request);
+    if (!filters.success) {
+      return badRequestResponse(DOWNTIME_API_MESSAGES.invalidFilters, filters.fieldErrors);
+    }
     const downtimes = await getDowntimesNewestFirst(filters.criteria);
-    return Response.json({ downtimes: downtimes.map(withDurationMinutes) });
-  } catch (error) {
-    unstable_rethrow(error);
-    console.error("Failed to load downtimes", error);
-    return Response.json(
-      { error: "Failed to load downtimes" },
-      { status: INTERNAL_SERVER_ERROR_STATUS },
-    );
-  }
+    return okResponse({ downtimes: downtimes.map(toDowntimeApiPayload) });
+  });
+}
+
+export async function POST(request: NextRequest) {
+  return respondWithServerErrorFallback("Failed to create downtime", async () => {
+    const body = await readJsonObjectBody(request);
+    if (!body.success) {
+      return badRequestResponse(DOWNTIME_API_MESSAGES.invalidJson);
+    }
+    const outcome = createDowntime(body.body);
+    if (outcome.status === "invalid") {
+      return badRequestResponse(DOWNTIME_API_MESSAGES.invalidDowntime, outcome.fieldErrors);
+    }
+    if (outcome.status === "overlap") {
+      return conflictResponse(DOWNTIME_API_MESSAGES.overlap, outcome.fieldErrors);
+    }
+    return createdResponse({ downtime: toDowntimeApiPayload(outcome.downtime) });
+  });
 }

@@ -1,43 +1,71 @@
-.closeDowntimeForm {
+.closeDowntimeFormPanel {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  padding: var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-medium);
+  padding: var(--space-6);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
   background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
 }
 
-.closeDowntimeFormError {
+.closeDowntimeFormAlert {
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-danger);
-  border-radius: var(--radius-small);
-  background: var(--color-danger-surface);
-  color: var(--color-danger);
-  font-weight: var(--font-weight-medium);
+  border: 1px solid var(--color-error-line);
+  border-left: var(--accent-bar-width) solid var(--color-error-text);
+  border-radius: var(--radius-medium);
+  background: var(--color-error-surface);
+  color: var(--color-error-text);
+  font-weight: var(--font-weight-semibold);
 }
 
-.closeDowntimeFormEndDateField {
-  max-width: 24rem;
+.closeDowntimeFormEndDateGroup {
+  max-width: 26rem;
 }
 
-.closeDowntimeFormEndDateInput {
-  font-size: var(--font-size-large);
+.closeDowntimeFormEndDateControl {
+  min-height: var(--control-height-large);
+  font-size: var(--font-size-medium);
+  font-variant-numeric: tabular-nums;
 }
 
-.closeDowntimeFormActions {
+.closeDowntimeFormFooter {
   display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-3);
-  padding-top: var(--space-2);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-line);
 }
 
-.closeDowntimeFormCancelButton {
+.closeDowntimeFormCancelAction {
   min-width: 8rem;
 }
 
-.closeDowntimeFormSaveButton {
-  min-width: 10rem;
-  font-size: var(--font-size-large);
+.closeDowntimeFormSaveAction {
+  min-width: 12rem;
+  min-height: var(--control-height-large);
+  font-size: var(--font-size-medium);
+}
+
+@media (max-width: 40rem) {
+  .closeDowntimeFormPanel {
+    padding: var(--space-4);
+  }
+
+  .closeDowntimeFormEndDateGroup {
+    max-width: none;
+  }
+
+  .closeDowntimeFormFooter {
+    flex-direction: column-reverse;
+    padding-top: var(--space-4);
+  }
+
+  .closeDowntimeFormCancelAction {
+    min-width: 0;
+  }
+
+  .closeDowntimeFormSaveAction {
+    min-width: 0;
+  }
 }

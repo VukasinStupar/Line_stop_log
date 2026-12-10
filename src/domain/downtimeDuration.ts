@@ -9,14 +9,17 @@ export const MAX_DOWNTIME_DURATION_DAYS = 7;
 export const MAX_DOWNTIME_DURATION_MS =
   MAX_DOWNTIME_DURATION_DAYS * MINUTES_PER_DAY * MILLISECONDS_PER_MINUTE;
 
+export function toWholeMinutes(durationMs: number): number {
+  return Math.floor(durationMs / MILLISECONDS_PER_MINUTE);
+}
+
 export function calculateDowntimeDurationMinutes(
   downtime: Pick<Downtime, "startDate" | "endDate">,
 ): number | null {
   if (downtime.endDate === null) {
     return null;
   }
-  const durationMs = Date.parse(downtime.endDate) - Date.parse(downtime.startDate);
-  return Math.floor(durationMs / MILLISECONDS_PER_MINUTE);
+  return toWholeMinutes(Date.parse(downtime.endDate) - Date.parse(downtime.startDate));
 }
 
 export function formatDowntimeDuration(durationMinutes: number): string {

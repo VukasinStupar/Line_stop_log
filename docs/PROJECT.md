@@ -32,7 +32,7 @@ Every agent works only in its own layer. Changes outside your layer are requeste
 
 | Agent | Definition and permissions | Owns |
 |---|---|---|
-| `sqlite-agent` | `.claude/agents/sqlite-agent.md` | `db/migrations/`, `src/db/`, `scripts/migrate.ts`, `scripts/seed.ts`, `src/instrumentation.ts` |
+| `sqlite-agent` | `.claude/agents/sqlite-agent.md` | `db/migrations/`, `src/db/`, `scripts/migrate.ts`, `scripts/seed.ts`, `scripts/reset.ts`, `src/instrumentation.ts` |
 | `nextjs-agent` | `.claude/agents/nextjs-agent.md` | `src/app/api/`, `src/server/`, `src/domain/` |
 | `frontend-agent` | `.claude/agents/frontend-agent.md` | `src/app/` (except `src/app/api/`), `src/components/`, all `.css` files |
 | `qa-agent` | `.claude/agents/qa-agent.md` | `tests/` |
@@ -169,8 +169,28 @@ The rules and their messages are defined once in `src/domain/` and used by both 
 - Dates are entered in the user's local time and sent to the server as UTC ISO strings (`toISOString()`).
 - Saving uses a Server Action. On server validation errors, the field errors are shown on the same fields. On success, the user is redirected to `/` and the new downtime appears in the list.
 - Cancel returns to `/` without saving.
-- The server rejects a downtime that overlaps another downtime on the same line, or any new downtime on a line that has a pending downtime (`README.md`, "Overlapping downtimes on the same line").
+- The server rejects a downtime only when its time range overlaps another downtime on the same line (`README.md`, "Overlapping downtimes on the same line"). A pending downtime blocks only the time from its start onwards; the free time before it can still be used. A line can have many downtimes per day, even 1 minute long.
 - When a cause is selected, the comment field shows an example comment for that cause, to guide the user to a comment that matches the cause.
+
+### 3a. End date enabled only after start date
+
+- Wherever a start and an end date are entered together (create form: Start date / End date; filters: From / To), the end field is disabled until the start field has a value.
+- When the start field gets a value, the end field becomes enabled. Its minimum is the start value.
+- When the start field is cleared, the end field is cleared and disabled again.
+- The disabled end field shows a short hint, e.g. "Enter the start date first".
+- The close form has a fixed start date, so its End date field is always enabled.
+
+### 3b. No leftover input
+
+- Forms (create, close) never keep entered values after the user leaves them: clicking Cancel, using a header link, the browser back button or any other navigation. When the user comes back, the form is empty with no errors.
+- Filters belong to the page where they were set. Leaving the page clears the previous search: coming back to `/` or `/summary` (by link or by the back button) shows the unfiltered view with an empty filter bar. Filters stay only while the user remains on the same page (Apply, reload).
+- Note: Next.js 16 with `cacheComponents` keeps recently visited pages alive in the background (React `Activity`), which preserves their state; this must be reset explicitly.
+
+### 3c. Date-time input format
+
+- Every date-time input (create: Start/End; close: End; filters: From/To) shows its placeholder and value as `DD.MM.YYYY HH:mm` (24-hour), e.g. `09.12.2026 14:05`, regardless of the browser or operating system language.
+- The user can only pick the date and time from a picker; typing is not possible. Optional values (End date, filters) can be cleared.
+- Implemented once in the custom `AppDateTimeInput` component.
 
 ### 4. Ordering
 
@@ -187,22 +207,52 @@ Everything in the application that lists downtimes is ordered newest first (by s
 
 - Above the list on `/`: Line dropdown (All, 1, 2, 3), From and To (date-time inputs), Apply and Clear buttons.
 - Filters are kept in the URL search params (`?line=2&from=...&to=...`) so a filtered view can be shared and survives reload.
-- Rules per `README.md`, "Filters". Invalid filters show red fields with messages, the same way as the forms.
+- Rules per `README.md`, "Filters" and "Time inside a range": a downtime is included when any part of it falls inside the range (pending = until now). Invalid filters show red fields with messages, the same way as the forms.
 - `GET /api/downtimes` accepts the same `line`, `from` and `to` query params.
 - An empty result shows a message that no downtimes match the filters.
 
 ### 7. Database initialization and sample data
 
 - On application start (Next.js `src/instrumentation.ts`, Node.js runtime only), pending migrations are applied and sample data is inserted if the `downtimes` table is empty.
-- Sample data is relative to the current time (never in the future), follows every validation rule (no overlaps per line, at most one pending downtime per line, every downtime has a comment that matches its cause).
+- Sample data is relative to the current time (never in the future), follows every validation rule (no overlaps per line, at most one pending downtime per line, every downtime has a comment that clearly matches its cause), and includes several downtimes on the same line on the same day.
 - `npm run db:migrate` and `npm run db:seed` use the same code.
+- `npm run db:reset` (`scripts/reset.ts`, development only) deletes all downtimes and loads fresh sample data through the same seed code.
+
+### 8. API with standard status codes
+
+- REST endpoints next to the Server Actions, using the same services and `zod` validation:
+  - `GET /api/downtimes` (filters), `POST /api/downtimes` (create, 201), `GET /api/downtimes/[id]` (200 / 404), `PATCH /api/downtimes/[id]` with `{ endDate }` to close a pending downtime (200 / 400 / 404 / 409).
+- Status codes and error body exactly as in `README.md`, "API status codes": standard names (`Bad Request`, `Not Found`, `Conflict`, `Internal Server Error`), nothing invented.
+
+### 9. Summary (statistics)
+
+- A **Summary** button in the header opens `/summary`.
+- The page uses the same filter bar as `/` (line, from, to; same URL params) and the time rules from `README.md`, "Time calculation" and "Time inside a range": only the time inside the range is counted; a pending downtime counts until now.
+- Sections:
+  - totals: number of downtimes and total downtime time;
+  - per line: number of downtimes and total time, each row with a progress bar;
+  - per cause: number of downtimes and total time, each row with a progress bar;
+  - the same data as a table and as a separate chart (bar chart in plain SVG/CSS, no chart library).
+- Every list is sorted from the largest value down. The progress bar of the largest value is full width; the others are relative to it.
+- Empty state when nothing matches.
+
+### 10. Design
+
+- Modern, clean industrial design suited for Grundfos: calm Scandinavian look, white and light grey surfaces, a strong blue as the primary color, clear typography, generous spacing, high contrast for the factory floor. No logos or trademarks.
+- Fully responsive: phone, tablet and desktop.
+- Plain CSS only, following the CSS rules above.
 
 ## Automated tests
 
+At most 5 tests in total. `qa-agent` chooses the most important ones; they must cover at least application startup, build and production start, and validation.
+
 | # | Test | Status |
 |---|---|---|
-| 1 | Application startup: the app starts, `/` and `GET /api/downtimes` respond with HTTP 200 | implemented (`tests/applicationStartup.test.ts`) |
-| 2-5 | to be defined | - |
+| 1 | Application startup: `/` and `GET /api/downtimes` respond with HTTP 200 | `tests/applicationStartup.test.ts` |
+| 2 | Production build and start on an empty database: migrations and sample data applied, all pages respond with 200 | `tests/productionServer.test.ts` |
+| 3 | Create: every overlap example from `README.md` (201 / 409) | `tests/productionServer.test.ts` |
+| 4 | Validation: invalid fields give 400 on the right field; close gives 200 / 404 / 409 | `tests/productionServer.test.ts` |
+| 5 | Summary: only time inside the range is counted, pending counts until now | `tests/productionServer.test.ts` |
 
 Tests are written by `qa-agent` in `tests/` with the Node.js built-in test runner (`node:test`) run through `tsx`, and are run with `npm test`.
 
@@ -217,4 +267,5 @@ Tests are written by `qa-agent` in `tests/` with the Node.js built-in test runne
 | `npm run typecheck` | generate route types and run the TypeScript check |
 | `npm run db:migrate` | apply pending database migrations |
 | `npm run db:seed` | insert sample downtimes into the development database |
+| `npm run db:reset` | delete all downtimes and load fresh sample data (development only) |
 | `npm test` | run the automated tests |

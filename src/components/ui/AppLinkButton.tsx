@@ -9,11 +9,16 @@ type AppLinkButtonProps = ComponentProps<typeof Link> & {
   variant?: AppLinkButtonVariant;
 };
 
-const VARIANT_CLASS_NAMES: Record<AppLinkButtonVariant, string> = {
-  primary: styles.appLinkButtonPrimary,
-  secondary: styles.appLinkButtonSecondary,
+const LINK_BUTTON_VARIANT_CLASS_NAMES: Record<AppLinkButtonVariant, string> = {
+  primary: styles.appLinkButtonPrimaryVariant,
+  secondary: styles.appLinkButtonSecondaryVariant,
 };
 
 export function AppLinkButton({ className, variant = "primary", ...linkProps }: AppLinkButtonProps) {
-  return <Link className={joinClassNames(styles.appLinkButton, VARIANT_CLASS_NAMES[variant], className)} {...linkProps} />;
+  return (
+    <Link
+      className={joinClassNames(styles.appLinkButtonControl, LINK_BUTTON_VARIANT_CLASS_NAMES[variant], className)}
+      {...linkProps}
+    />
+  );
 }

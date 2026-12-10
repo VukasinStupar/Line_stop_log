@@ -1,22 +1,32 @@
-.appTextInputField {
+.appTextInputWrapper {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--field-gap);
 }
 
-.appTextInputLabel {
-  font-weight: var(--font-weight-medium);
+.appTextInputFieldLabel {
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--field-label-line-height);
 }
 
-.appTextInputControl {
-  min-height: var(--control-min-height);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-small);
+.appTextInputBox {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-4);
+  border: var(--control-border-width) solid var(--color-line-strong);
+  border-radius: var(--radius-medium);
   background: var(--color-surface);
+  color: var(--color-text);
 }
 
-.appTextInputControl:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-focus);
+.appTextInputBox:hover {
+  border-color: var(--color-brand);
+}
+
+.appTextInputBox:focus-visible {
+  border-color: var(--color-brand);
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: 1px;
 }

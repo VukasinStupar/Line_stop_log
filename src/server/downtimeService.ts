@@ -4,23 +4,36 @@ import {
   closePendingDowntime,
   findDowntimeById,
   findOverlappingDowntime,
-  findPendingDowntimeOnLine,
   insertDowntime,
   listDowntimesNewestFirst,
   type DowntimeRecord,
 } from "@/db/downtimeRepository";
+import {
+  parseCloseDowntimeForm,
+  type CloseDowntimeFieldErrors,
+  type CloseDowntimeInput,
+} from "@/domain/closeDowntimeValidation";
 import { isDowntimeCause, isDowntimeLine, type Downtime } from "@/domain/downtime";
 import type { DowntimeListFilterCriteria } from "@/domain/downtimeListFilters";
-import type { ValidDowntimeInput } from "@/domain/downtimeValidation";
+import { summarizeDowntimes, type DowntimeSummary } from "@/domain/downtimeSummary";
+import {
+  describeDowntimeOverlap,
+  parseDowntimeForm,
+  type DowntimeFieldErrors,
+  type DowntimeFormInput,
+} from "@/domain/downtimeValidation";
 
 export type CreateDowntimeOutcome =
   | { status: "created"; downtime: Downtime }
-  | { status: "overlap"; conflict: Downtime };
+  | { status: "invalid"; fieldErrors: DowntimeFieldErrors }
+  | { status: "overlap"; fieldErrors: DowntimeFieldErrors };
 
 export type CloseDowntimeOutcome =
   | { status: "closed"; downtime: Downtime }
-  | { status: "overlap"; conflict: Downtime }
-  | { status: "notPending" };
+  | { status: "notFound" }
+  | { status: "alreadyClosed" }
+  | { status: "invalid"; fieldErrors: CloseDowntimeFieldErrors }
+  | { status: "overlap"; fieldErrors: CloseDowntimeFieldErrors };
 
 const DOWNTIME_ID_PATTERN = /^[1-9]\d*$/;
 
@@ -45,6 +58,12 @@ export async function getDowntimesNewestFirst(criteria: DowntimeListFilterCriter
   return listDowntimesNewestFirst(criteria).map(toDowntime);
 }
 
+export async function getDowntimeSummary(criteria: DowntimeListFilterCriteria = {}): Promise<DowntimeSummary> {
+  await connection();
+  const downtimes = listDowntimesNewestFirst(criteria).map(toDowntime);
+  return summarizeDowntimes(downtimes, criteria, new Date());
+}
+
 export async function getDowntimeById(id: string): Promise<Downtime | null> {
   await connection();
   return findDowntime(id);
@@ -59,28 +78,39 @@ export function findDowntime(id: string): Downtime | null {
   return record === null ? null : toDowntime(record);
 }
 
-export function createDowntimeWithoutOverlap(input: ValidDowntimeInput): CreateDowntimeOutcome {
-  const pendingDowntimeOnLine = findPendingDowntimeOnLine(input.line);
-  if (pendingDowntimeOnLine !== null) {
-    return { status: "overlap", conflict: toDowntime(pendingDowntimeOnLine) };
+export function createDowntime(values: DowntimeFormInput): CreateDowntimeOutcome {
+  const validation = parseDowntimeForm(values);
+  if (!validation.success) {
+    return { status: "invalid", fieldErrors: validation.fieldErrors };
   }
-  const overlappingDowntime = findOverlappingDowntime(input);
-  if (overlappingDowntime !== null) {
-    return { status: "overlap", conflict: toDowntime(overlappingDowntime) };
+  const conflict = findOverlappingDowntime(validation.input);
+  if (conflict !== null) {
+    return { status: "overlap", fieldErrors: { startDate: describeDowntimeOverlap(toDowntime(conflict)) } };
   }
-  return { status: "created", downtime: toDowntime(insertDowntime(input)) };
+  return { status: "created", downtime: toDowntime(insertDowntime(validation.input)) };
 }
 
-export function closeDowntimeWithoutOverlap(downtime: Downtime, endDate: string): CloseDowntimeOutcome {
+export function closeDowntime(id: string, values: CloseDowntimeInput): CloseDowntimeOutcome {
+  const downtime = findDowntime(id);
+  if (downtime === null) {
+    return { status: "notFound" };
+  }
+  if (downtime.endDate !== null) {
+    return { status: "alreadyClosed" };
+  }
+  const validation = parseCloseDowntimeForm(values, downtime.startDate);
+  if (!validation.success) {
+    return { status: "invalid", fieldErrors: validation.fieldErrors };
+  }
   const conflict = findOverlappingDowntime({
     line: downtime.line,
     startDate: downtime.startDate,
-    endDate,
+    endDate: validation.endDate,
     excludeId: downtime.id,
   });
   if (conflict !== null) {
-    return { status: "overlap", conflict: toDowntime(conflict) };
+    return { status: "overlap", fieldErrors: { endDate: describeDowntimeOverlap(toDowntime(conflict)) } };
   }
-  const closedRecord = closePendingDowntime(downtime.id, endDate);
-  return closedRecord === null ? { status: "notPending" } : { status: "closed", downtime: toDowntime(closedRecord) };
+  const closedRecord = closePendingDowntime(downtime.id, validation.endDate);
+  return closedRecord === null ? { status: "alreadyClosed" } : { status: "closed", downtime: toDowntime(closedRecord) };
 }

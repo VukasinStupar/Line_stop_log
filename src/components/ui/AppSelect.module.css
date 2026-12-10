@@ -1,39 +1,81 @@
-.appSelectField {
+.appSelectWrapper {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--field-gap);
 }
 
-.appSelectLabel {
-  font-weight: var(--font-weight-medium);
+.appSelectFieldLabel {
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--field-label-line-height);
 }
 
-.appSelectControl {
-  min-height: var(--control-min-height);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-small);
+.appSelectInputFrame {
+  position: relative;
+  display: block;
+}
+
+.appSelectInputFrame::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: var(--space-4);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid var(--color-text-muted);
+  border-bottom: 2px solid var(--color-text-muted);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.appSelectInput {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: var(--space-2) calc(var(--space-4) * 2.5) var(--space-2) var(--space-4);
+  border: var(--control-border-width) solid var(--color-line-strong);
+  border-radius: var(--radius-medium);
   background: var(--color-surface);
+  color: var(--color-text);
+  appearance: none;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-quick),
+    box-shadow var(--transition-quick);
 }
 
-.appSelectControl:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-focus);
+.appSelectInput:hover {
+  border-color: var(--color-brand);
+}
+
+.appSelectInput:focus-visible {
+  border-color: var(--color-brand);
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: 1px;
 }
 
-.appSelectControlInvalid {
-  border-color: var(--color-danger);
-  box-shadow: 0 0 0 1px var(--color-danger);
-  background: var(--color-danger-surface);
+.appSelectInputInvalid {
+  border-color: var(--color-error-text);
+  background: var(--color-error-surface);
 }
 
-.appSelectHint {
-  color: var(--color-muted);
+.appSelectInputInvalid:hover {
+  border-color: var(--color-error-text);
+}
+
+.appSelectFieldHint {
+  color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
 
-.appSelectErrorMessage {
-  color: var(--color-danger);
+.appSelectFieldError {
+  color: var(--color-error-text);
   font-size: var(--font-size-small);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appSelectInput {
+    transition: none;
+  }
 }

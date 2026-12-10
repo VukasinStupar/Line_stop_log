@@ -1,0 +1,162 @@
+.appDateTimePickerPanel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: 0;
+  z-index: var(--z-index-popover);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: var(--date-time-picker-width);
+  max-width: calc(100vw - 2 * var(--space-4));
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-floating);
+}
+
+.appDateTimePickerTitle {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+}
+
+.appDateTimePickerMonthBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.appDateTimePickerMonthTitle {
+  font-weight: var(--font-weight-semibold);
+}
+
+.appDateTimePickerMonthButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--date-time-picker-day-size);
+  height: var(--date-time-picker-day-size);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-large);
+  cursor: pointer;
+}
+
+.appDateTimePickerMonthButton:hover {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+.appDateTimePickerWeekdays,
+.appDateTimePickerDayGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.appDateTimePickerWeekday {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+}
+
+.appDateTimePickerDay {
+  min-height: var(--date-time-picker-day-size);
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.appDateTimePickerDay:hover {
+  border-color: var(--color-brand-soft-line);
+  background: var(--color-brand-soft);
+}
+
+.appDateTimePickerMonthButton:focus-visible,
+.appDateTimePickerDay:focus-visible,
+.appDateTimePickerTimeSelect:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+.appDateTimePickerDayOtherMonth {
+  color: var(--color-text-subtle);
+}
+
+.appDateTimePickerDayToday {
+  border-color: var(--color-brand-soft-line);
+  font-weight: var(--font-weight-bold);
+}
+
+.appDateTimePickerDaySelected,
+.appDateTimePickerDaySelected:hover {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+.appDateTimePickerDayUnavailable,
+.appDateTimePickerDayUnavailable:hover {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-line-strong);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.appDateTimePickerTimeRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+
+.appDateTimePickerTimeField {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--field-gap);
+}
+
+.appDateTimePickerTimeLabel {
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+}
+
+.appDateTimePickerTimeSelect {
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: var(--control-border-width) solid var(--color-line-strong);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.appDateTimePickerTimeSeparator {
+  padding-bottom: var(--space-3);
+  font-weight: var(--font-weight-bold);
+}
+
+.appDateTimePickerActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.appDateTimePickerCancelAction,
+.appDateTimePickerDoneAction {
+  flex: 1;
+}

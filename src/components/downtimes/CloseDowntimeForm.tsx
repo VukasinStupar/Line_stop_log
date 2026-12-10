@@ -17,25 +17,24 @@ export function CloseDowntimeForm({ downtimeId, startDate }: CloseDowntimeFormPr
   const { formError, isSaving, endDateFieldProps, submit } = useCloseDowntimeForm(downtimeId, startDate);
 
   return (
-    <form noValidate onSubmit={submit} className={styles.closeDowntimeForm}>
+    <form noValidate onSubmit={submit} className={styles.closeDowntimeFormPanel}>
       {formError && (
-        <p role="alert" className={styles.closeDowntimeFormError}>
+        <p role="alert" className={styles.closeDowntimeFormAlert}>
           {formError}
         </p>
       )}
       <AppDateTimeInput
         label="End date"
         hint={END_DATE_HINT}
-        required
-        className={styles.closeDowntimeFormEndDateField}
-        controlClassName={styles.closeDowntimeFormEndDateInput}
+        className={styles.closeDowntimeFormEndDateGroup}
+        controlClassName={styles.closeDowntimeFormEndDateControl}
         {...endDateFieldProps}
       />
-      <div className={styles.closeDowntimeFormActions}>
-        <AppLinkButton href="/" variant="secondary" className={styles.closeDowntimeFormCancelButton}>
+      <div className={styles.closeDowntimeFormFooter}>
+        <AppLinkButton href="/" variant="secondary" className={styles.closeDowntimeFormCancelAction}>
           Cancel
         </AppLinkButton>
-        <AppButton type="submit" disabled={isSaving} className={styles.closeDowntimeFormSaveButton}>
+        <AppButton type="submit" disabled={isSaving} className={styles.closeDowntimeFormSaveAction}>
           {isSaving ? "Saving..." : "Save"}
         </AppButton>
       </div>

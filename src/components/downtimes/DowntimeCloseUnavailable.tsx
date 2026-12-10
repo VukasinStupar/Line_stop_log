@@ -8,9 +8,10 @@ type DowntimeCloseUnavailableProps = {
 
 export function DowntimeCloseUnavailable({ message }: DowntimeCloseUnavailableProps) {
   return (
-    <AppCard role="status" className={styles.downtimeCloseUnavailable}>
-      <p className={styles.downtimeCloseUnavailableMessage}>{message}.</p>
-      <AppLinkButton href="/" className={styles.downtimeCloseUnavailableBackLink}>
+    <AppCard role="status" className={styles.downtimeCloseUnavailablePanel}>
+      <p className={styles.downtimeCloseUnavailableText}>{message}.</p>
+      <p className={styles.downtimeCloseUnavailableHint}>Only pending downtimes can be closed.</p>
+      <AppLinkButton href="/" className={styles.downtimeCloseUnavailableBackAction}>
         Back to downtimes
       </AppLinkButton>
     </AppCard>

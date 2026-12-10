@@ -1,34 +1,63 @@
-.appButton {
-  min-height: var(--control-min-height);
+.appButtonControl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
   padding: var(--space-2) var(--space-5);
-  border: none;
-  border-radius: var(--radius-small);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-weight: var(--font-weight-medium);
+  border: var(--control-border-width) solid transparent;
+  border-radius: var(--radius-medium);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
   cursor: pointer;
+  transition:
+    background-color var(--transition-quick),
+    border-color var(--transition-quick),
+    color var(--transition-quick);
 }
 
-.appButton:hover {
-  background: var(--color-primary-hover);
-}
-
-.appButton:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-focus);
+.appButtonControl:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 
-.appButton:disabled {
-  opacity: 0.6;
+.appButtonControl:disabled {
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
-.appButtonSecondary {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-foreground);
+.appButtonPrimaryVariant {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  box-shadow: var(--shadow-raised);
 }
 
-.appButtonSecondary:hover {
-  background: var(--color-secondary-hover);
+.appButtonPrimaryVariant:hover:not(:disabled) {
+  background: var(--color-brand-hover);
+}
+
+.appButtonPrimaryVariant:active:not(:disabled) {
+  background: var(--color-brand-active);
+}
+
+.appButtonSecondaryVariant {
+  border-color: var(--color-line-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.appButtonSecondaryVariant:hover:not(:disabled) {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-active);
+}
+
+.appButtonSecondaryVariant:active:not(:disabled) {
+  background: var(--color-brand-soft-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appButtonControl {
+    transition: none;
+  }
 }

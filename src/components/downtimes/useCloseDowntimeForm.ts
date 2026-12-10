@@ -1,4 +1,4 @@
-import { startTransition, useActionState, useState, type ChangeEvent, type FormEvent } from "react";
+import { startTransition, useActionState, useState, type FormEvent } from "react";
 import {
   EMPTY_CLOSE_DOWNTIME_FORM_VALUES,
   validateCloseDowntimeForm,
@@ -11,8 +11,9 @@ import {
   type CloseDowntimeActionState,
 } from "@/server/closeDowntimeActionState";
 import { convertLocalDateTimeToUtcIso, formatLocalDateTimeInputValue } from "./downtimeFormDates";
+import { useFormFieldIds } from "./useFormFieldIds";
 
-const CLOSE_DOWNTIME_END_DATE_FIELD_ID = "close-downtime-endDate";
+const CLOSE_DOWNTIME_TEST_ID_PREFIX = "close-downtime";
 
 type CloseDowntimeDateLimits = {
   earliest: string;
@@ -31,6 +32,7 @@ function toCloseDowntimeFormData(downtimeId: number, values: CloseDowntimeFormVa
 }
 
 export function useCloseDowntimeForm(downtimeId: number, startDate: string) {
+  const { getFieldId, getFieldTestId } = useFormFieldIds<keyof CloseDowntimeFormValues>(CLOSE_DOWNTIME_TEST_ID_PREFIX);
   const [serverFieldErrors, setServerFieldErrors] = useState<CloseDowntimeFieldErrors>({});
   const [actionState, dispatchCloseDowntime, isSaving] = useActionState(
     async (previousState: CloseDowntimeActionState, formData: FormData) => {
@@ -41,7 +43,6 @@ export function useCloseDowntimeForm(downtimeId: number, startDate: string) {
     INITIAL_CLOSE_DOWNTIME_ACTION_STATE,
   );
   const [inputValues, setInputValues] = useState<CloseDowntimeFormValues>(EMPTY_CLOSE_DOWNTIME_FORM_VALUES);
-  const [isEndDateTouched, setIsEndDateTouched] = useState(false);
   const [clientFieldErrors, setClientFieldErrors] = useState<CloseDowntimeFieldErrors>({});
   const [dateLimits, setDateLimits] = useState<CloseDowntimeDateLimits>();
 
@@ -51,15 +52,14 @@ export function useCloseDowntimeForm(downtimeId: number, startDate: string) {
     return validateCloseDowntimeForm(toSubmittedCloseValues(values), startDate);
   }
 
-  function changeEndDate(event: ChangeEvent<HTMLInputElement>) {
-    const nextInputValues = { endDate: event.target.value };
+  function pickEndDate(endDate: string) {
+    const nextInputValues = { endDate };
     setInputValues(nextInputValues);
     setServerFieldErrors({});
-    setClientFieldErrors(isEndDateTouched ? validateInputValues(nextInputValues) : {});
+    setClientFieldErrors(validateInputValues(nextInputValues));
   }
 
   function blurEndDate() {
-    setIsEndDateTouched(true);
     setClientFieldErrors(validateInputValues(inputValues));
   }
 
@@ -74,10 +74,9 @@ export function useCloseDowntimeForm(downtimeId: number, startDate: string) {
     event.preventDefault();
     const submittedValues = toSubmittedCloseValues(inputValues);
     const errors = validateCloseDowntimeForm(submittedValues, startDate);
-    setIsEndDateTouched(true);
     setClientFieldErrors(errors);
     if (errors.endDate !== undefined) {
-      document.getElementById(CLOSE_DOWNTIME_END_DATE_FIELD_ID)?.focus();
+      document.getElementById(getFieldId("endDate"))?.focus();
       return;
     }
     setServerFieldErrors({});
@@ -88,14 +87,15 @@ export function useCloseDowntimeForm(downtimeId: number, startDate: string) {
     formError: isSaving ? null : actionState.formError,
     isSaving,
     endDateFieldProps: {
-      id: CLOSE_DOWNTIME_END_DATE_FIELD_ID,
+      id: getFieldId("endDate"),
+      testId: getFieldTestId("endDate"),
       value: inputValues.endDate,
       errorMessage: fieldErrors.endDate,
       min: dateLimits?.earliest,
       max: dateLimits?.latest,
-      onChange: changeEndDate,
-      onBlur: blurEndDate,
-      onFocus: refreshDateLimits,
+      onValueChange: pickEndDate,
+      onPickerOpen: refreshDateLimits,
+      onPickerDismiss: blurEndDate,
     },
     submit,
   };

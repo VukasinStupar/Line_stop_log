@@ -1,5 +1,37 @@
-.closeDowntimeLoadingMessage {
+.closeDowntimeLoadingPanel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 12rem;
   padding: var(--space-6);
-  color: var(--color-muted);
-  text-align: center;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+
+.closeDowntimeLoadingSpinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 3px solid var(--color-brand-soft-line);
+  border-top-color: var(--color-brand);
+  border-radius: var(--radius-pill);
+  animation: closeDowntimeLoadingRotation 0.8s linear infinite;
+}
+
+.closeDowntimeLoadingText {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+@keyframes closeDowntimeLoadingRotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .closeDowntimeLoadingSpinner {
+    animation: none;
+  }
 }

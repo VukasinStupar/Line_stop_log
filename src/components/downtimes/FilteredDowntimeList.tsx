@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ResetOnLeave } from "@/components/layout/ResetOnLeave";
 import {
   DOWNTIME_LIST_FILTER_FIELDS,
   parseDowntimeSearchParams,
@@ -21,18 +22,22 @@ export async function FilteredDowntimeList({ searchParams }: FilteredDowntimeLis
   return (
     <>
       <Suspense fallback={<DowntimeFilterBarLoading />}>
-        <DowntimeFilterBar
-          key={filterKey}
-          appliedValues={filterResult.values}
-          appliedErrors={filterResult.success ? {} : filterResult.fieldErrors}
-        />
+        <ResetOnLeave>
+          <DowntimeFilterBar
+            key={filterKey}
+            targetPath="/"
+            searchLabel="Filter downtimes"
+            appliedValues={filterResult.values}
+            appliedErrors={filterResult.success ? {} : filterResult.fieldErrors}
+          />
+        </ResetOnLeave>
       </Suspense>
       {filterResult.success ? (
         <Suspense key={filterKey} fallback={<DowntimeListLoading />}>
           <DowntimeList criteria={filterResult.criteria} />
         </Suspense>
       ) : (
-        <p role="alert" className={styles.filteredDowntimeListInvalidMessage}>
+        <p role="alert" className={styles.filteredDowntimeListInvalidNotice}>
           The filters are invalid. Correct the highlighted fields and apply them again, or clear the filters.
         </p>
       )}

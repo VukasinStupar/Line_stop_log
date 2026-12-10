@@ -13,6 +13,7 @@ type AppSelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, "children"> 
   options: readonly AppSelectOption[];
   placeholder?: string;
   controlClassName?: string;
+  testId?: string;
   hint?: string;
   errorMessage?: string;
 };
@@ -24,6 +25,7 @@ export function AppSelect({
   className,
   controlClassName,
   id,
+  testId,
   hint,
   errorMessage,
   ...selectProps
@@ -34,34 +36,37 @@ export function AppSelect({
     errorMessage,
   });
   return (
-    <div className={joinClassNames(styles.appSelectField, className)}>
-      <label htmlFor={controlId} className={styles.appSelectLabel}>
+    <div className={joinClassNames(styles.appSelectWrapper, className)}>
+      <label htmlFor={controlId} className={styles.appSelectFieldLabel}>
         {label}
       </label>
-      <select
-        id={controlId}
-        className={joinClassNames(styles.appSelectControl, hasError && styles.appSelectControlInvalid, controlClassName)}
-        {...controlAccessibilityProps}
-        {...selectProps}
-      >
-        {placeholder !== undefined && (
-          <option value="" disabled>
-            {placeholder}
-          </option>
-        )}
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      <span className={styles.appSelectInputFrame}>
+        <select
+          id={controlId}
+          data-testid={testId}
+          className={joinClassNames(styles.appSelectInput, hasError && styles.appSelectInputInvalid, controlClassName)}
+          {...controlAccessibilityProps}
+          {...selectProps}
+        >
+          {placeholder !== undefined && (
+            <option value="" disabled>
+              {placeholder}
+            </option>
+          )}
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </span>
       {hint && (
-        <p id={hintId} className={styles.appSelectHint}>
+        <p id={hintId} className={styles.appSelectFieldHint}>
           {hint}
         </p>
       )}
       {hasError && (
-        <p id={errorId} className={styles.appSelectErrorMessage}>
+        <p id={errorId} className={styles.appSelectFieldError}>
           {errorMessage}
         </p>
       )}
