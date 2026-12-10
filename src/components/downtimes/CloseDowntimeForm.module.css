@@ -1,0 +1,43 @@
+.closeDowntimeForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+}
+
+.closeDowntimeFormError {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-small);
+  background: var(--color-danger-surface);
+  color: var(--color-danger);
+  font-weight: var(--font-weight-medium);
+}
+
+.closeDowntimeFormEndDateField {
+  max-width: 24rem;
+}
+
+.closeDowntimeFormEndDateInput {
+  font-size: var(--font-size-large);
+}
+
+.closeDowntimeFormActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.closeDowntimeFormCancelButton {
+  min-width: 8rem;
+}
+
+.closeDowntimeFormSaveButton {
+  min-width: 10rem;
+  font-size: var(--font-size-large);
+}

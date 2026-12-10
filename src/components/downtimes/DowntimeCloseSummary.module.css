@@ -1,0 +1,35 @@
+.downtimeCloseSummary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  border-left: 6px solid var(--color-ongoing);
+  background: var(--color-ongoing-surface);
+}
+
+.downtimeCloseSummaryTitle {
+  font-size: var(--font-size-large);
+  font-weight: var(--font-weight-bold);
+}
+
+.downtimeCloseSummaryDetails {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.downtimeCloseSummaryDetail {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: var(--space-3);
+}
+
+.downtimeCloseSummaryTerm {
+  color: var(--color-muted);
+}
+
+.downtimeCloseSummaryValue {
+  font-weight: var(--font-weight-medium);
+}
+
+.downtimeCloseSummaryComment {
+  overflow-wrap: anywhere;
+}

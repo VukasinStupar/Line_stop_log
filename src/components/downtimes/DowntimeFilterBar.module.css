@@ -1,0 +1,60 @@
+.downtimeFilterBar {
+  display: grid;
+  grid-template-columns: minmax(9rem, 12rem) repeat(2, minmax(13rem, 1fr)) auto;
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+}
+
+.downtimeFilterBarLineField {
+  min-width: 0;
+}
+
+.downtimeFilterBarLineSelect {
+  width: 100%;
+}
+
+.downtimeFilterBarFromField {
+  min-width: 0;
+}
+
+.downtimeFilterBarFromInput {
+  width: 100%;
+}
+
+.downtimeFilterBarToField {
+  min-width: 0;
+}
+
+.downtimeFilterBarToInput {
+  width: 100%;
+}
+
+.downtimeFilterBarActions {
+  display: flex;
+  gap: var(--space-2);
+  padding-top: calc(var(--font-size-base) * var(--line-height-base) + var(--space-1));
+}
+
+.downtimeFilterBarApplyButton {
+  min-width: 6.5rem;
+}
+
+.downtimeFilterBarClearButton {
+  min-width: 5.5rem;
+}
+
+@media (max-width: 60rem) {
+  .downtimeFilterBar {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+
+  .downtimeFilterBarActions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    padding-top: 0;
+  }
+}

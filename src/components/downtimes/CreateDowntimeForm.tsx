@@ -7,6 +7,7 @@ import { AppDateTimeInput } from "@/components/ui/AppDateTimeInput";
 import { AppLinkButton } from "@/components/ui/AppLinkButton";
 import { AppSelect, type AppSelectOption } from "@/components/ui/AppSelect";
 import { AppTextarea } from "@/components/ui/AppTextarea";
+import { getDowntimeCommentPlaceholder } from "./downtimeCauseCommentExamples";
 import { useCreateDowntimeForm } from "./useCreateDowntimeForm";
 import styles from "./CreateDowntimeForm.module.css";
 
@@ -24,6 +25,7 @@ const COMMENT_ROWS = 5;
 export function CreateDowntimeForm() {
   const {
     commentLength,
+    selectedCause,
     formError,
     isSaving,
     latestSelectableDateTime,
@@ -81,6 +83,7 @@ export function CreateDowntimeForm() {
         label="Comment"
         required
         rows={COMMENT_ROWS}
+        placeholder={getDowntimeCommentPlaceholder(selectedCause)}
         maxLength={DOWNTIME_COMMENT_MAX_LENGTH}
         hint={`${commentLength} / ${DOWNTIME_COMMENT_MAX_LENGTH} characters`}
         hintClassName={styles.createDowntimeFormCommentCounter}

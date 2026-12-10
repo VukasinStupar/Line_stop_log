@@ -3,13 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
+  describeDowntimeOverlap,
   parseDowntimeForm,
   type DowntimeFormField,
   type DowntimeFormValues,
   type ValidDowntimeInput,
 } from "@/domain/downtimeValidation";
 import type { CreateDowntimeActionState } from "@/server/createDowntimeActionState";
-import { createDowntime } from "@/server/downtimeService";
+import { createDowntimeWithoutOverlap, type CreateDowntimeOutcome } from "@/server/downtimeService";
 
 const DOWNTIME_LIST_PATH = "/";
 const CREATE_DOWNTIME_FAILED_MESSAGE = "The downtime could not be saved. Please try again.";
@@ -29,13 +30,12 @@ function readDowntimeFormValues(formData: FormData): DowntimeFormValues {
   };
 }
 
-function trySaveDowntime(input: ValidDowntimeInput): boolean {
+function trySaveDowntime(input: ValidDowntimeInput): CreateDowntimeOutcome | null {
   try {
-    createDowntime(input);
-    return true;
+    return createDowntimeWithoutOverlap(input);
   } catch (error) {
     console.error("Failed to create downtime", error);
-    return false;
+    return null;
   }
 }
 
@@ -48,8 +48,12 @@ export async function createDowntimeAction(
   if (!validation.success) {
     return { values, fieldErrors: validation.fieldErrors, formError: null };
   }
-  if (!trySaveDowntime(validation.input)) {
+  const outcome = trySaveDowntime(validation.input);
+  if (outcome === null) {
     return { values, fieldErrors: {}, formError: CREATE_DOWNTIME_FAILED_MESSAGE };
+  }
+  if (outcome.status === "overlap") {
+    return { values, fieldErrors: { startDate: describeDowntimeOverlap(outcome.conflict) }, formError: null };
   }
   revalidatePath(DOWNTIME_LIST_PATH);
   redirect(DOWNTIME_LIST_PATH);

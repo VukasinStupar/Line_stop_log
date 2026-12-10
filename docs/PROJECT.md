@@ -32,7 +32,7 @@ Every agent works only in its own layer. Changes outside your layer are requeste
 
 | Agent | Definition and permissions | Owns |
 |---|---|---|
-| `sqlite-agent` | `.claude/agents/sqlite-agent.md` | `db/migrations/`, `src/db/`, `scripts/migrate.ts`, `scripts/seed.ts` |
+| `sqlite-agent` | `.claude/agents/sqlite-agent.md` | `db/migrations/`, `src/db/`, `scripts/migrate.ts`, `scripts/seed.ts`, `src/instrumentation.ts` |
 | `nextjs-agent` | `.claude/agents/nextjs-agent.md` | `src/app/api/`, `src/server/`, `src/domain/` |
 | `frontend-agent` | `.claude/agents/frontend-agent.md` | `src/app/` (except `src/app/api/`), `src/components/`, all `.css` files |
 | `qa-agent` | `.claude/agents/qa-agent.md` | `tests/` |
@@ -169,6 +169,33 @@ The rules and their messages are defined once in `src/domain/` and used by both 
 - Dates are entered in the user's local time and sent to the server as UTC ISO strings (`toISOString()`).
 - Saving uses a Server Action. On server validation errors, the field errors are shown on the same fields. On success, the user is redirected to `/` and the new downtime appears in the list.
 - Cancel returns to `/` without saving.
+- The server rejects a downtime that overlaps another downtime on the same line, or any new downtime on a line that has a pending downtime (`README.md`, "Overlapping downtimes on the same line").
+- When a cause is selected, the comment field shows an example comment for that cause, to guide the user to a comment that matches the cause.
+
+### 4. Ordering
+
+Everything in the application that lists downtimes is ordered newest first (by start date) by default, including filtered results.
+
+### 5. Close a pending downtime
+
+- Clicking a pending downtime card opens `/downtimes/[id]/close`, a form that shows the downtime (line, start, cause, comment) and one required field: End date (date-time input).
+- Validation follows `README.md`, "Closing a pending downtime". Same error feedback as the create form.
+- Saving uses a Server Action; on success the user is redirected to `/` and the card shows the end date and duration.
+- Closed downtimes are not clickable. Opening the route for a closed or unknown downtime shows a clear message with a link back to `/`.
+
+### 6. Filters
+
+- Above the list on `/`: Line dropdown (All, 1, 2, 3), From and To (date-time inputs), Apply and Clear buttons.
+- Filters are kept in the URL search params (`?line=2&from=...&to=...`) so a filtered view can be shared and survives reload.
+- Rules per `README.md`, "Filters". Invalid filters show red fields with messages, the same way as the forms.
+- `GET /api/downtimes` accepts the same `line`, `from` and `to` query params.
+- An empty result shows a message that no downtimes match the filters.
+
+### 7. Database initialization and sample data
+
+- On application start (Next.js `src/instrumentation.ts`, Node.js runtime only), pending migrations are applied and sample data is inserted if the `downtimes` table is empty.
+- Sample data is relative to the current time (never in the future), follows every validation rule (no overlaps per line, at most one pending downtime per line, every downtime has a comment that matches its cause).
+- `npm run db:migrate` and `npm run db:seed` use the same code.
 
 ## Automated tests
 

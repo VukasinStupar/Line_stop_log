@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { DOWNTIME_CAUSE_LABELS, PENDING_DOWNTIME_LABEL, type Downtime } from "@/domain/downtime";
 import { calculateDowntimeDurationMinutes, formatDowntimeDuration } from "@/domain/downtimeDuration";
 import { AppCard } from "@/components/ui/AppCard";
+import { joinClassNames } from "@/components/ui/joinClassNames";
 import { formatDowntimeDate } from "./formatDowntimeDate";
 import styles from "./DowntimeCard.module.css";
 
@@ -8,12 +10,20 @@ type DowntimeCardProps = {
   downtime: Downtime;
 };
 
+function getCloseDowntimeHref(downtimeId: number): string {
+  return `/downtimes/${downtimeId}/close`;
+}
+
 export function DowntimeCard({ downtime }: DowntimeCardProps) {
   const durationMinutes = calculateDowntimeDurationMinutes(downtime);
   const isOngoing = downtime.endDate === null;
-  const cardClassName = isOngoing ? `${styles.downtimeCard} ${styles.downtimeCardOngoing}` : styles.downtimeCard;
+  const cardClassName = joinClassNames(
+    styles.downtimeCard,
+    isOngoing && styles.downtimeCardOngoing,
+    isOngoing && styles.downtimeCardClosable,
+  );
 
-  return (
+  const card = (
     <AppCard className={cardClassName}>
       <header className={styles.downtimeCardHeader}>
         <h2 className={styles.downtimeCardTitle}>Line {downtime.line}</h2>
@@ -45,6 +55,17 @@ export function DowntimeCard({ downtime }: DowntimeCardProps) {
         </div>
       </dl>
       {downtime.comment && <p className={styles.downtimeCardComment}>{downtime.comment}</p>}
+      {isOngoing && <p className={styles.downtimeCardCloseHint}>Click to close</p>}
     </AppCard>
+  );
+
+  if (!isOngoing) {
+    return card;
+  }
+
+  return (
+    <Link href={getCloseDowntimeHref(downtime.id)} className={styles.downtimeCardCloseLink}>
+      {card}
+    </Link>
   );
 }

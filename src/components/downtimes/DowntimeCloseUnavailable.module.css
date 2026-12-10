@@ -1,0 +1,16 @@
+.downtimeCloseUnavailable {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.downtimeCloseUnavailableMessage {
+  font-size: var(--font-size-large);
+  font-weight: var(--font-weight-medium);
+}
+
+.downtimeCloseUnavailableBackLink {
+  min-width: 12rem;
+}

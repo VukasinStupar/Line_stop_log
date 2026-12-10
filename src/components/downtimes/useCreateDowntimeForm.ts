@@ -13,6 +13,7 @@ import {
   type CreateDowntimeActionState,
 } from "@/server/createDowntimeActionState";
 import { convertLocalDateTimeToUtcIso, formatLocalDateTimeInputValue } from "./downtimeFormDates";
+import { focusFirstInvalidField, pickFieldErrors, removeFieldError } from "./formFieldErrors";
 
 type FormControlElement = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
@@ -32,38 +33,12 @@ function validateDowntimeInputValues(inputValues: DowntimeFormValues): DowntimeF
   return validateDowntimeForm(toSubmittedDowntimeValues(inputValues));
 }
 
-function pickFieldErrors(errors: DowntimeFieldErrors, fields: ReadonlySet<DowntimeFormField>): DowntimeFieldErrors {
-  const pickedErrors: DowntimeFieldErrors = {};
-  for (const field of fields) {
-    const message = errors[field];
-    if (message !== undefined) {
-      pickedErrors[field] = message;
-    }
-  }
-  return pickedErrors;
-}
-
-function removeFieldError(errors: DowntimeFieldErrors, field: DowntimeFormField): DowntimeFieldErrors {
-  const remainingErrors = { ...errors };
-  delete remainingErrors[field];
-  return remainingErrors;
-}
-
 function toDowntimeFormData(values: DowntimeFormValues): FormData {
   const formData = new FormData();
   for (const field of DOWNTIME_FORM_FIELDS) {
     formData.set(field, values[field]);
   }
   return formData;
-}
-
-function focusFirstInvalidField(errors: DowntimeFieldErrors): boolean {
-  const firstInvalidField = DOWNTIME_FORM_FIELDS.find((field) => errors[field] !== undefined);
-  if (firstInvalidField === undefined) {
-    return false;
-  }
-  document.getElementById(getCreateDowntimeFieldId(firstInvalidField))?.focus();
-  return true;
 }
 
 export function useCreateDowntimeForm() {
@@ -116,7 +91,7 @@ export function useCreateDowntimeForm() {
     const errors = validateDowntimeForm(submittedValues);
     setTouchedFields(new Set(DOWNTIME_FORM_FIELDS));
     setClientFieldErrors(errors);
-    if (focusFirstInvalidField(errors)) {
+    if (focusFirstInvalidField(DOWNTIME_FORM_FIELDS, errors, getCreateDowntimeFieldId)) {
       return;
     }
     setServerFieldErrors({});
@@ -125,6 +100,7 @@ export function useCreateDowntimeForm() {
 
   return {
     commentLength: inputValues.comment.length,
+    selectedCause: inputValues.cause,
     formError: isSaving ? null : actionState.formError,
     isSaving,
     latestSelectableDateTime,

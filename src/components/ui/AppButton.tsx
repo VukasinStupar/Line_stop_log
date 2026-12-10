@@ -1,13 +1,18 @@
 import type { ButtonHTMLAttributes } from "react";
+import { joinClassNames } from "./joinClassNames";
 import styles from "./AppButton.module.css";
 
-type AppButtonProps = ButtonHTMLAttributes<HTMLButtonElement>;
+type AppButtonVariant = "primary" | "secondary";
 
-export function AppButton({ className, type = "button", ...buttonProps }: AppButtonProps) {
+type AppButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: AppButtonVariant;
+};
+
+export function AppButton({ className, type = "button", variant = "primary", ...buttonProps }: AppButtonProps) {
   return (
     <button
       type={type}
-      className={className ? `${styles.appButton} ${className}` : styles.appButton}
+      className={joinClassNames(styles.appButton, variant === "secondary" && styles.appButtonSecondary, className)}
       {...buttonProps}
     />
   );

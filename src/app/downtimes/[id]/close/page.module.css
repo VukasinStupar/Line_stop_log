@@ -1,0 +1,13 @@
+.closeDowntimePage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+}
+
+.closeDowntimePageTitle {
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+}

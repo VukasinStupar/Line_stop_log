@@ -69,3 +69,46 @@
   color: var(--color-muted);
   overflow-wrap: anywhere;
 }
+
+.downtimeCardCloseLink {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-medium);
+  color: inherit;
+  text-decoration: none;
+}
+
+.downtimeCardCloseLink:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.downtimeCardClosable {
+  transition:
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.downtimeCardCloseLink:hover .downtimeCardClosable,
+.downtimeCardCloseLink:focus-visible .downtimeCardClosable {
+  box-shadow: 0 6px 16px var(--color-card-hover-shadow);
+  transform: translateY(-2px);
+}
+
+.downtimeCardCloseHint {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  color: var(--color-ongoing);
+  font-weight: var(--font-weight-bold);
+}
+
+.downtimeCardCloseLink:hover .downtimeCardCloseHint,
+.downtimeCardCloseLink:focus-visible .downtimeCardCloseHint {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .downtimeCardClosable {
+    transition: none;
+  }
+}

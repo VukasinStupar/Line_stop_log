@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DOWNTIME_CAUSES, DOWNTIME_LINES, type DowntimeCause, type DowntimeLine } from "./downtime";
+import { DOWNTIME_CAUSES, DOWNTIME_LINES, type Downtime, type DowntimeCause, type DowntimeLine } from "./downtime";
 import { MAX_DOWNTIME_DURATION_DAYS, MAX_DOWNTIME_DURATION_MS } from "./downtimeDuration";
 
 export const DOWNTIME_COMMENT_MAX_LENGTH = 500;
@@ -37,6 +37,7 @@ export const DOWNTIME_VALIDATION_MESSAGES = {
   startDateRequired: "Start date is required",
   startDateInvalid: "Enter a valid start date",
   startDateInFuture: "Start date cannot be in the future",
+  endDateRequired: "End date is required",
   endDateInvalid: "Enter a valid end date",
   endDateInFuture: "End date cannot be in the future",
   endDateNotAfterStart: "End date must be after the start date",
@@ -48,7 +49,7 @@ export const DOWNTIME_VALIDATION_MESSAGES = {
 
 const messages = DOWNTIME_VALIDATION_MESSAGES;
 
-function isUtcIsoDate(value: string): boolean {
+export function isUtcIsoDate(value: string): boolean {
   const timestamp = Date.parse(value);
   return !Number.isNaN(timestamp) && new Date(timestamp).toISOString() === value;
 }
@@ -86,16 +87,39 @@ function createDowntimeFormSchema(nowMs: number) {
         .max(DOWNTIME_COMMENT_MAX_LENGTH, { error: messages.commentTooLong }),
     })
     .superRefine(({ startDate, endDate }, context) => {
-      if (endDate === null) {
-        return;
-      }
-      const durationMs = Date.parse(endDate) - Date.parse(startDate);
-      if (durationMs <= 0) {
-        context.addIssue({ code: "custom", path: ["endDate"], message: messages.endDateNotAfterStart });
-      } else if (durationMs > MAX_DOWNTIME_DURATION_MS) {
-        context.addIssue({ code: "custom", path: ["endDate"], message: messages.endDateTooLate });
+      const endDateRangeError = endDate === null ? null : findEndDateRangeError(startDate, endDate);
+      if (endDateRangeError !== null) {
+        context.addIssue({ code: "custom", path: ["endDate"], message: endDateRangeError });
       }
     });
+}
+
+export function findEndDateRangeError(startDate: string, endDate: string): string | null {
+  const durationMs = Date.parse(endDate) - Date.parse(startDate);
+  if (durationMs <= 0) {
+    return messages.endDateNotAfterStart;
+  }
+  if (durationMs > MAX_DOWNTIME_DURATION_MS) {
+    return messages.endDateTooLate;
+  }
+  return null;
+}
+
+const overlapDateFormatter = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+function formatOverlapDate(isoDate: string): string {
+  return overlapDateFormatter.format(new Date(isoDate));
+}
+
+export function describeDowntimeOverlap(conflict: Pick<Downtime, "line" | "startDate" | "endDate">): string {
+  const start = formatOverlapDate(conflict.startDate);
+  if (conflict.endDate === null) {
+    return `Line ${conflict.line} has a pending downtime since ${start}; close it first`;
+  }
+  return `Line ${conflict.line} already has a downtime from ${start} to ${formatOverlapDate(conflict.endDate)}`;
 }
 
 function isDowntimeFormField(value: unknown): value is DowntimeFormField {

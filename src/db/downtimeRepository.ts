@@ -9,20 +9,95 @@ export type DowntimeRecord = {
   comment: string | null;
 };
 
-const selectDowntimesNewestFirst = db.prepare<[], DowntimeRecord>(`
-  SELECT
-    id,
-    line,
-    start_date AS startDate,
-    end_date AS endDate,
-    cause,
-    comment
+const downtimeRecordColumns = `
+  id,
+  line,
+  start_date AS startDate,
+  end_date AS endDate,
+  cause,
+  comment
+`;
+
+export type DowntimeListFilters = {
+  line?: number;
+  from?: string;
+  to?: string;
+};
+
+function buildDowntimeListQuery(filters: DowntimeListFilters): string {
+  const conditions: string[] = [];
+  if (filters.line !== undefined) {
+    conditions.push("line = @line");
+  }
+  if (filters.from !== undefined) {
+    conditions.push("start_date >= @from");
+  }
+  if (filters.to !== undefined) {
+    conditions.push("start_date <= @to");
+  }
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+  return `
+    SELECT ${downtimeRecordColumns}
+    FROM downtimes
+    ${whereClause}
+    ORDER BY start_date DESC, id DESC
+  `;
+}
+
+export function listDowntimesNewestFirst(filters: DowntimeListFilters = {}): DowntimeRecord[] {
+  const parameters: DowntimeListFilters = {};
+  if (filters.line !== undefined) {
+    parameters.line = filters.line;
+  }
+  if (filters.from !== undefined) {
+    parameters.from = filters.from;
+  }
+  if (filters.to !== undefined) {
+    parameters.to = filters.to;
+  }
+  return db.prepare<[DowntimeListFilters], DowntimeRecord>(buildDowntimeListQuery(filters)).all(parameters);
+}
+
+const selectDowntimeById = db.prepare<[{ id: number }], DowntimeRecord>(`
+  SELECT ${downtimeRecordColumns}
   FROM downtimes
-  ORDER BY start_date DESC, id DESC
+  WHERE id = @id
 `);
 
-export function listDowntimesNewestFirst(): DowntimeRecord[] {
-  return selectDowntimesNewestFirst.all();
+export function findDowntimeById(id: number): DowntimeRecord | null {
+  return selectDowntimeById.get({ id }) ?? null;
+}
+
+export type DowntimeOverlapQuery = {
+  line: number;
+  startDate: string;
+  endDate: string | null;
+  excludeId?: number;
+};
+
+const selectFirstOverlappingDowntime = db.prepare<
+  [{ line: number; startDate: string; endDate: string | null; excludeId: number | null }],
+  DowntimeRecord
+>(`
+  SELECT ${downtimeRecordColumns}
+  FROM downtimes
+  WHERE line = @line
+    AND (@excludeId IS NULL OR id <> @excludeId)
+    AND (@endDate IS NULL OR start_date < @endDate)
+    AND (end_date IS NULL OR @startDate < end_date)
+  ORDER BY start_date ASC, id ASC
+  LIMIT 1
+`);
+
+export function findOverlappingDowntime(query: DowntimeOverlapQuery): DowntimeRecord | null {
+  return (
+    selectFirstOverlappingDowntime.get({
+      line: query.line,
+      startDate: query.startDate,
+      endDate: query.endDate,
+      excludeId: query.excludeId ?? null,
+    }) ?? null
+  );
 }
 
 export type NewDowntimeRecordInput = {
@@ -36,13 +111,7 @@ export type NewDowntimeRecordInput = {
 const insertDowntimeReturningRecord = db.prepare<[NewDowntimeRecordInput], DowntimeRecord>(`
   INSERT INTO downtimes (line, start_date, end_date, cause, comment)
   VALUES (@line, @startDate, @endDate, @cause, @comment)
-  RETURNING
-    id,
-    line,
-    start_date AS startDate,
-    end_date AS endDate,
-    cause,
-    comment
+  RETURNING ${downtimeRecordColumns}
 `);
 
 export function insertDowntime(input: NewDowntimeRecordInput): DowntimeRecord {
@@ -57,4 +126,27 @@ export function insertDowntime(input: NewDowntimeRecordInput): DowntimeRecord {
     throw new Error("Failed to insert downtime");
   }
   return createdDowntime;
+}
+
+const updatePendingDowntimeEndDate = db.prepare<[{ id: number; endDate: string }], DowntimeRecord>(`
+  UPDATE downtimes
+  SET end_date = @endDate
+  WHERE id = @id AND end_date IS NULL
+  RETURNING ${downtimeRecordColumns}
+`);
+
+export function closePendingDowntime(id: number, endDate: string): DowntimeRecord | null {
+  return updatePendingDowntimeEndDate.get({ id, endDate }) ?? null;
+}
+
+const selectEarliestPendingDowntimeOnLine = db.prepare<[{ line: number }], DowntimeRecord>(`
+  SELECT ${downtimeRecordColumns}
+  FROM downtimes
+  WHERE line = @line AND end_date IS NULL
+  ORDER BY start_date ASC, id ASC
+  LIMIT 1
+`);
+
+export function findPendingDowntimeOnLine(line: number): DowntimeRecord | null {
+  return selectEarliestPendingDowntimeOnLine.get({ line }) ?? null;
 }

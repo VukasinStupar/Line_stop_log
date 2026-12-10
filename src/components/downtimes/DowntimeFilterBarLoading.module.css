@@ -1,0 +1,10 @@
+.downtimeFilterBarLoadingMessage {
+  display: flex;
+  align-items: center;
+  min-height: 6.5rem;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  color: var(--color-muted);
+}
